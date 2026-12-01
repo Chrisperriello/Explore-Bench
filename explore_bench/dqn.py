@@ -10,10 +10,15 @@ robot when it holds one of that robot's reachable frontier targets
 cell ("motion_goals"), so the action Q-learning credits is the one executed.
 """
 
+import json
+from pathlib import Path
+
 import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+
+from .config import OBSERVATIONS, SEMANTICS, digest, file_hash
 
 SIDE = 64  # matches the 64 x 64 observation channels (ObservationBuilder)
 
@@ -205,6 +210,12 @@ def masked_argmax(q_values, mask):
     return np.where(legal, np.asarray(q_values, float).reshape(len(mask), -1), -np.inf).argmax(axis=1)
 
 
+@torch.no_grad()
+def greedy_actions(network, maps, other, mask, device):
+    scores = network(torch.as_tensor(maps, device=device), torch.as_tensor(other, device=device))
+    return masked_argmax(scores.cpu().numpy(), mask)
+
+
 def request(actions, observation, side=SIDE):
     """Session request for flat actions [agents]; refuses an illegal action.
 
@@ -218,3 +229,35 @@ def request(actions, observation, side=SIDE):
             raise ValueError("illegal action {} for robot {}".format(action, agent))
         goals.append(observation["frontier_goal"][agent][cell])
     return {"motion_goals": np.asarray(goals, np.int64), "comm_actions": np.zeros(len(goals), np.int64)}
+
+
+class DQNController:
+    """Run a saved Q-network through the standard evaluation controller API."""
+
+    name = "dqn"
+
+    def __init__(self, checkpoint, spec, device="cpu"):
+        checkpoint = Path(checkpoint)
+        with (checkpoint / "manifest.json").open(encoding="utf-8") as handle:
+            metadata = json.load(handle)
+        if (metadata["status"] != "complete" or metadata["method"] != self.name
+                or metadata["environment_semantics"] != SEMANTICS
+                or metadata["observation_version"] != OBSERVATIONS
+                or metadata["configuration_sha256"] != digest(spec)):
+            raise ValueError("DQN checkpoint/environment contract mismatch")
+        weights = checkpoint / "actor.pt"
+        self.checkpoint_hash = file_hash(weights)
+        if self.checkpoint_hash != metadata["actor_sha256"]:
+            raise ValueError("DQN checkpoint hash mismatch")
+        torch.set_num_threads(1)
+        self.device = device
+        self.network = QNetwork(metadata["non_map_size"]).to(device).eval()
+        self.network.load_state_dict(torch.load(str(weights), map_location=device, weights_only=True))
+
+    def reset(self, task):
+        pass
+
+    def act(self, observation, state=None, available_actions=None, deterministic=True):
+        maps, other = actor_inputs(observation)
+        actions = greedy_actions(self.network, maps, other, observation["frontier_mask"], self.device)
+        return request(actions, observation), None

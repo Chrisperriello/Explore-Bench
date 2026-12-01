@@ -27,6 +27,11 @@ UPDATE_FIELDS = ["environment_steps", "update", "elapsed_seconds", "value_loss",
 
 
 def train(spec, output, seed, device="cpu", resume=None, stop_after_updates=None, allow_dirty=False):
+    if "dqn" in spec:
+        from .dqn_training import train_dqn
+        if resume is not None:
+            raise ValueError("DQN pilot checkpoints contain inference weights only")
+        return train_dqn(spec, output, seed, device, stop_after_updates, allow_dirty)
     output = Path(output)
     if seed not in spec["training_seeds"]:
         raise ValueError("training seed must be declared in the experiment")

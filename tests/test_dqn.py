@@ -177,6 +177,44 @@ def test_dqn_key_is_optional_and_validated(tmp_path):
             make_spec(tmp_path, dqn=bad)
 
 
+def test_learning_target_masks_illegal_actions_and_only_zeros_true_terminals():
+    import torch
+
+    from explore_bench.dqn_training import learning_targets
+
+    scores = torch.tensor([[[500., 2.], [4., 300.]]] * 2, requires_grad=True)
+    mask = torch.tensor([[[False, True], [True, False]]] * 2)
+    targets = learning_targets(lambda maps, other: scores, None, None, mask,
+                               torch.tensor([1., 1.]), torch.tensor([False, True]), 0.5)
+    torch.testing.assert_close(targets, torch.tensor([3., 1.]))
+    assert not targets.requires_grad
+
+
+def test_dqn_cli_trains_and_scores_a_checkpoint(tmp_path):
+    import torch
+
+    from explore_bench.__main__ import main
+
+    make_spec(tmp_path, dqn={"replay_capacity": 32, "batch_size": 2, "warmup_transitions": 4,
+                            "update_interval": 2, "target_update_interval": 2})
+    config = str(tmp_path / "configuration.json")
+    tasks, train, validation, selection, evaluation, scores = (
+        str(tmp_path / name) for name in ("tasks.json", "train", "validation", "selection.json", "evaluation", "scores"))
+    assert main(["prepare", "--config", config, "--output", tasks]) == 0
+    assert main(["train", "--config", config, "--seed", "1", "--output", train, "--allow-dirty"]) == 0
+    checkpoints = sorted((tmp_path / "train" / "checkpoints").glob("step_*"))
+    initial = torch.load(checkpoints[0] / "actor.pt", weights_only=True)
+    final = torch.load(checkpoints[-1] / "actor.pt", weights_only=True)
+    assert any(not torch.equal(initial[key], final[key]) for key in initial)
+    manifest = json.loads((tmp_path / "train" / "manifest.json").read_text())
+    assert (manifest["method"], manifest["replay_map_dtype"], manifest["updates"]) == ("dqn", "float16", 4)
+    assert main(["validate", "--training-run", train, "--tasks", tasks, "--output", validation]) == 0
+    assert main(["select", "--validation", validation, "--output", selection]) == 0
+    assert main(["evaluate", "--selection", selection, "--tasks", tasks, "--output", evaluation]) == 0
+    assert main(["score", "--inputs", evaluation, "--output", scores]) == 0
+    assert "dqn,unseen" in (tmp_path / "scores" / "aggregate.csv").read_text()
+
+
 @pytest.mark.parametrize("navigation", ["belief", "ground_truth"])
 def test_frontier_targets_are_exactly_the_goals_route_can_move_to(tmp_path, navigation):
     session = Session(make_spec(tmp_path, dqn={}, navigation=navigation))

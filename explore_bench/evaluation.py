@@ -119,8 +119,15 @@ def checkpoint_lineage(training_run):
     return [found[key] for key in sorted(found)]
 
 
-def validate(training_run, tasks_file, output):
+def learned_controller(checkpoint, spec):
+    if "dqn" in spec:
+        from .dqn import DQNController
+        return DQNController(checkpoint, spec)
     from .mappo import ActorController
+    return ActorController(checkpoint, spec)
+
+
+def validate(training_run, tasks_file, output):
     output = Path(output)
     with (Path(training_run) / "manifest.json").open(encoding="utf-8") as handle:
         training = json.load(handle)
@@ -132,7 +139,7 @@ def validate(training_run, tasks_file, output):
     try:
         for checkpoint, metadata in snapshots:
             destination = output / checkpoint.name
-            controller = ActorController(checkpoint, spec)
+            controller = learned_controller(checkpoint, spec)
             evaluate(spec, tasks, destination, controller, metadata["training_seed"], controller.checkpoint_hash)
             record["evaluations"].append({"directory": str(destination.resolve()),
                 "checkpoint": str(checkpoint.resolve()), "environment_steps": metadata["environment_steps"],

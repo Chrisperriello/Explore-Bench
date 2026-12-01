@@ -97,8 +97,36 @@ NAVIGATION = ("belief", "ground_truth")
 # DQN settings (docs/dqn/plan.md). Optional for the same digest reason as
 # "navigation": absent in every MAPPO configuration, so their digests are
 # unchanged. Its presence makes Session add the legal-action keys to the
-# actor observation. Keys are added as each stage's decision is made.
-DQN_KEYS = frozenset()
+# actor observation. Resolve learner defaults without mutating the spec.
+DQN_DEFAULTS = {
+    "replay_capacity": 10000, "batch_size": 16, "warmup_transitions": 512,
+    "update_interval": 8, "target_update_interval": 100,
+    "epsilon_start": 1.0, "epsilon_end": 0.1, "epsilon_decay_steps": 10000,
+}
+
+
+def dqn_settings(spec):
+    supplied = spec["dqn"]
+    if not isinstance(supplied, dict) or set(supplied) - set(DQN_DEFAULTS):
+        raise ValueError("invalid DQN configuration keys")
+    settings = dict(DQN_DEFAULTS, **supplied)
+    for key in ("replay_capacity", "batch_size", "warmup_transitions", "update_interval",
+                "target_update_interval", "epsilon_decay_steps"):
+        if type(settings[key]) is not int or settings[key] < 1:
+            raise ValueError("dqn." + key + " must be a positive integer")
+    if not settings["batch_size"] <= settings["warmup_transitions"] <= settings["replay_capacity"]:
+        raise ValueError("DQN requires batch size <= warm-up <= replay capacity")
+    if settings["replay_capacity"] < spec["num_agents"]:
+        raise ValueError("DQN replay must fit one simulator step")
+    start, end = settings["epsilon_start"], settings["epsilon_end"]
+    if any(type(value) not in (int, float) for value in (start, end)) or not 0 <= end <= start <= 1:
+        raise ValueError("DQN requires 0 <= epsilon_end <= epsilon_start <= 1")
+    workers = spec["training"]["num_envs"]
+    if settings["update_interval"] % workers:
+        raise ValueError("DQN update interval must be a multiple of num_envs")
+    if spec["communication"]["mode"] not in ("perfect", "none"):
+        raise ValueError("DQN requires perfect or none communication")
+    return settings
 
 
 def configuration(path=None):
@@ -107,7 +135,7 @@ def configuration(path=None):
         with Path(path).open(encoding="utf-8") as handle:
             supplied = json.load(handle)
         # "navigation" and "dqn" are the accepted keys outside DEFAULT (see
-        # NAVIGATION and DQN_KEYS above); any other unknown key is a typo.
+        # NAVIGATION and DQN_DEFAULTS above); any other unknown key is a typo.
         unknown = set(supplied) - set(value) - {"navigation", "dqn"}
         if unknown:
             raise ValueError("unknown experiment keys: {}".format(sorted(unknown)))
@@ -127,8 +155,6 @@ def configuration(path=None):
     # belief routing in Session._navigation_map and label the run wrongly.
     if value.get("navigation", "belief") not in NAVIGATION:
         raise ValueError("navigation must be one of {}".format(NAVIGATION))
-    if "dqn" in value and (not isinstance(value["dqn"], dict) or set(value["dqn"]) - DQN_KEYS):
-        raise ValueError("dqn must be an object with keys from {}".format(sorted(DQN_KEYS)))
     for key in ("resolution", "sensor_range"):
         if not math.isfinite(value[key]) or value[key] <= 0:
             raise ValueError(key + " must be positive and finite")
@@ -151,10 +177,12 @@ def configuration(path=None):
     for key in ("num_envs", "rollout_length", "total_steps", "checkpoint_interval", "ppo_epochs", "minibatches", "hidden_size"):
         if not isinstance(settings[key], int) or settings[key] < 1:
             raise ValueError(key + " must be a positive integer")
-    batch = settings["num_envs"] * settings["rollout_length"]
+    batch = settings["num_envs"]
+    if "dqn" not in value:
+        batch *= settings["rollout_length"]
     if settings["total_steps"] % batch or settings["checkpoint_interval"] % batch:
         raise ValueError("step budgets and checkpoint intervals must divide into complete rollouts")
-    if batch * value["num_agents"] % settings["minibatches"]:
+    if "dqn" not in value and batch * value["num_agents"] % settings["minibatches"]:
         raise ValueError("minibatches must divide the number of robot samples")
     for key in ("learning_rate", "max_grad_norm"):
         if not math.isfinite(settings[key]) or settings[key] <= 0:
@@ -166,6 +194,8 @@ def configuration(path=None):
         raise ValueError("invalid entropy coefficient")
     from onpolicy.envs.GridEnv.communication import CommunicationConfig
     CommunicationConfig(**value["communication"])
+    if "dqn" in value:
+        dqn_settings(value)
     if set(value["maps"]) != {"train", "validation", "test"}:
         raise ValueError("maps must define train, validation and test")
     seen = set()

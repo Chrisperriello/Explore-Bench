@@ -34,7 +34,7 @@ def main(argv=None):
     evaluation = commands.add_parser("evaluate")
     evaluation.add_argument("--config", type=Path)
     evaluation.add_argument("--selection", type=Path)
-    evaluation.add_argument("--controller", choices=("mappo", "random", "wait", "cost", "mmpf"), default="mappo")
+    evaluation.add_argument("--controller", choices=("mappo", "dqn", "random", "wait", "cost", "mmpf"))
     evaluation.add_argument("--tasks", type=Path, required=True)
     evaluation.add_argument("--suite", nargs="+", choices=("familiar", "unseen", "validation"), default=["familiar", "unseen"])
     # --maps shards an evaluation by map. MMPF runs about 4-27 decisions per
@@ -74,18 +74,20 @@ def main(argv=None):
         print("selected:", selected["checkpoint"])
     elif args.command == "evaluate":
         from .controllers import ClassicalController, RandomController, WaitController
-        from .evaluation import evaluate, read_tasks
+        from .evaluation import evaluate, learned_controller, read_tasks
         seed, checkpoint_hash = "", ""
-        if args.controller == "mappo":
+        if args.controller in (None, "mappo", "dqn"):
             if not args.selection:
-                parser.error("MAPPO testing requires --selection")
-            from .mappo import ActorController
+                parser.error("learned-controller testing requires --selection")
             with args.selection.open(encoding="utf-8") as handle:
                 selection_record = json.load(handle)
             if selection_record.get("kind") != "selection" or selection_record.get("status") != "complete":
                 parser.error("invalid checkpoint selection record")
             trained = selection_record["configuration"]
-            controller = ActorController(selection_record["selected"]["checkpoint"], trained)
+            method = "dqn" if "dqn" in trained else "mappo"
+            if args.controller is not None and args.controller != method:
+                parser.error("--controller disagrees with the checkpoint selection")
+            controller = learned_controller(selection_record["selected"]["checkpoint"], trained)
             spec = trained
             if args.config:
                 # Re-test on new test maps: the checkpoint is still verified
