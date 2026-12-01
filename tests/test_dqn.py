@@ -9,6 +9,7 @@ from PIL import Image
 
 from explore_bench.config import DATASETS, configuration, task_for
 from explore_bench.dqn import QNetwork, actor_inputs, action_cell, action_index, frontier_qmap, masked_argmax, qmap_cell, request
+from explore_bench.replay import ReplayBuffer
 from explore_bench.session import Session, frontier_candidates
 from explore_bench.worlds import TrainingWorld
 from onpolicy.envs.GridEnv.communication import FREE, UNKNOWN
@@ -273,3 +274,106 @@ def test_legal_actions_drive_a_real_episode(tmp_path):
         for agent in range(2):  # one cell per step, toward the chosen frontier
             assert max(abs(a - b) for a, b in zip(session.agent_pos[agent], before[agent])) <= 1
     assert session.measurement()["team_coverage_cells"] > start
+
+
+def replay_observation(values, actions):
+    """Two distinct actor rows and sparse masks spanning different bytes."""
+    maps = np.broadcast_to(np.asarray(values, np.float32)[:, None, None, None], (2, 4, 64, 64)).copy()
+    mask = np.zeros((2, 64 * 64), np.float32)
+    mask[np.arange(2), actions] = 1
+    return {
+        "global_obs": maps,
+        "global_merge_obs": maps.copy(),
+        "comm_candidates": np.zeros((2, 1, 5), np.float32),
+        "comm_status": np.repeat(maps[:, :1, 0, 0], 8, axis=1),
+        "vector": np.eye(2, dtype=np.float32),
+        "frontier_mask": mask.reshape(2, 64, 64),
+    }
+
+
+def test_replay_wraps_and_samples_complete_robot_rows():
+    replay = ReplayBuffer(3, non_map_size=15, map_dtype="float32")
+    actions = np.array([7, 4095])
+    old = replay_observation([0.1, 0.2], actions)
+    new = replay_observation([0.3, 0.4], actions)
+    final = replay_observation([0.5, 0.6], [8, 0])
+
+    with pytest.raises(ValueError, match="number of stored"):
+        replay.sample(1, np.random.default_rng(1))
+    replay.append_step(old, actions, {
+        "final_observation": (new, None, None), "reward": [[1], [2]], "terminated": False,
+    })
+    replay.append_step(new, actions, {
+        "final_observation": (final, None, None), "reward": [[3], [4]], "terminated": True,
+    })
+    assert len(replay) == 3
+
+    # The fourth entry overwrote only the first. The sampled fields all use
+    # the same slots, including when a joint step wraps across the end.
+    batch = replay.sample(3, np.random.default_rng(1))
+    order = np.argsort(batch.rewards)
+    np.testing.assert_array_equal(batch.rewards[order], [2, 3, 4])
+    np.testing.assert_array_equal(batch.terminated[order], [False, True, True])
+    np.testing.assert_array_equal(batch.actions[order], [4095, 7, 4095])
+    np.testing.assert_array_equal(batch.maps[order, 0, 0, 0], np.array([0.2, 0.3, 0.4], np.float32))
+    np.testing.assert_array_equal(batch.next_maps[order, 0, 0, 0], np.array([0.4, 0.5, 0.6], np.float32))
+    np.testing.assert_array_equal(batch.other[order, -2:], [[0, 1], [1, 0], [0, 1]])
+    np.testing.assert_array_equal(batch.next_other[order, -2:], [[0, 1], [1, 0], [0, 1]])
+    assert batch.next_mask.dtype == np.bool_
+    np.testing.assert_array_equal(
+        np.nonzero(batch.next_mask[order].reshape(3, -1))[1], [4095, 8, 0])
+
+    # The sample owns its values, so converting or editing a batch cannot
+    # incidentally change the stored experience.
+    batch.maps.fill(-1)
+    assert np.all(replay.sample(3, np.random.default_rng(1)).maps >= 0)
+
+
+def test_replay_rejects_an_invalid_step_before_overwriting_slots():
+    replay = ReplayBuffer(2, non_map_size=15, map_dtype="float32")
+    actions = np.array([7, 4095])
+    actor = replay_observation([0.1, 0.2], actions)
+    result = {"final_observation": (actor, None, None), "reward": [[1], [2]], "terminated": False}
+    replay.append_step(actor, actions, result)
+    rewards_before = replay.sample(2, np.random.default_rng(1)).rewards
+    with pytest.raises(ValueError, match="illegal action"):
+        replay.append_step(actor, actions[::-1], {**result, "reward": [[3], [4]]})
+    np.testing.assert_array_equal(replay.sample(2, np.random.default_rng(1)).rewards, rewards_before)
+
+
+@pytest.mark.parametrize("sensor", ["omnidirectional", "four_beam"])
+def test_replay_world_timeout_and_float16_round_trip(tmp_path, sensor):
+    spec = make_spec(tmp_path, dqn={}, sensor_type=sensor, sensor_range=3.5, max_steps=1)
+    spec["maps"]["train"] = [DATASETS + "room_1.pgm"]
+    world = TrainingWorld(spec, 1, 0, method="dqn")
+    actor = world.current[0]
+    maps, other = actor_inputs(actor)
+    actions = masked_argmax(np.zeros_like(actor["frontier_mask"]), actor["frontier_mask"])
+    result = world.step(request(actions, actor))
+    assert result["truncated"] and not result["terminated"]
+    final = result["final_observation"][0]
+    final_maps, final_other = actor_inputs(final)
+    reset_maps, _ = actor_inputs(result["observation"][0])
+    assert not np.array_equal(final_maps, reset_maps)
+
+    indices = np.random.default_rng(11).choice(2, size=2, replace=False)
+    for map_dtype in ("float32", "float16"):
+        replay = ReplayBuffer(2, non_map_size=other.shape[1], map_dtype=map_dtype)
+        replay.append_step(actor, actions, result)
+        batch = replay.sample(2, np.random.default_rng(11))
+        assert batch.maps.dtype == batch.next_maps.dtype == np.float32
+        assert batch.actions.dtype == np.int64
+        np.testing.assert_array_equal(batch.maps, maps[indices].astype(map_dtype).astype(np.float32))
+        np.testing.assert_array_equal(batch.next_maps, final_maps[indices].astype(map_dtype).astype(np.float32))
+        np.testing.assert_array_equal(batch.other, other[indices])
+        np.testing.assert_array_equal(batch.next_other, final_other[indices])
+        np.testing.assert_array_equal(batch.next_mask, final["frontier_mask"][indices])
+        np.testing.assert_array_equal(batch.actions, actions[indices])
+        np.testing.assert_array_equal(batch.rewards, result["reward"][indices, 0])
+        np.testing.assert_array_equal(batch.terminated, [False, False])
+        if map_dtype == "float16":
+            # Prepared image values lie in [0, 1]. Half precision rounds to
+            # at most half a step (2**-12) below 1, including on real inputs.
+            for actual, expected in ((batch.maps, maps), (batch.next_maps, final_maps)):
+                per_channel_error = np.max(np.abs(actual - expected[indices]), axis=(0, 2, 3))
+                assert np.all(per_channel_error <= 2 ** -12)
