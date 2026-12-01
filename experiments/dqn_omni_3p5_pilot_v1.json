@@ -1,0 +1,20 @@
+{
+  "name": "dqn_omni_3p5_pilot_v1",
+  "training_seeds": [1],
+  "training": {
+    "num_envs": 4,
+    "total_steps": 4096,
+    "checkpoint_interval": 4096,
+    "learning_rate": 0.0001
+  },
+  "dqn": {
+    "replay_capacity": 10000,
+    "batch_size": 16,
+    "warmup_transitions": 512,
+    "update_interval": 8,
+    "target_update_interval": 100,
+    "epsilon_start": 1.0,
+    "epsilon_end": 0.1,
+    "epsilon_decay_steps": 4096
+  }
+}

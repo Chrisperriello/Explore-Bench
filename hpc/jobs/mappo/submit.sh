@@ -17,8 +17,9 @@ if [[ ! -x "$PYTHON" ]]; then
     exit 1
 fi
 CONFIG=$("$PYTHON" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$CONFIG")
-ROOT="${REPOSITORY}/../slurm/data/mappo/${COLLECTION}"
-LOGS="${REPOSITORY}/../slurm/logs/mappo/${COLLECTION}/${STAGE}"
+METHOD=$("$PYTHON" -c 'import sys; from explore_bench.config import configuration; print("dqn" if "dqn" in configuration(sys.argv[1]) else "mappo")' "$CONFIG")
+ROOT="${REPOSITORY}/../slurm/data/${METHOD}/${COLLECTION}"
+LOGS="${REPOSITORY}/../slurm/logs/${METHOD}/${COLLECTION}/${STAGE}"
 mkdir -p "$ROOT" "$LOGS"
 if [ ! -f "${ROOT}/tasks.json" ]; then
     "$PYTHON" -m explore_bench prepare --config "$CONFIG" --output "${ROOT}/tasks.json"
@@ -32,6 +33,6 @@ export EXPLORE_MAPPO_CONFIG="$CONFIG"
 export EXPLORE_MAPPO_STAGE="$STAGE"
 LAST=$((COUNT - 1))
 if [ "$STAGE" = score ]; then LAST=0; fi
-sbatch --array="0-${LAST}%${EXPLORE_MAPPO_CONCURRENCY:-2}" \
+sbatch --job-name="level0-${METHOD}" --array="0-${LAST}%${EXPLORE_MAPPO_CONCURRENCY:-2}" \
     --output="${LOGS}/%A_%a.out" --error="${LOGS}/%A_%a.err" \
     "$@" hpc/jobs/mappo/run_stage.sbatch

@@ -29,7 +29,7 @@ SEED=$("$PYTHON" -c 'import sys; from explore_bench.config import configuration;
 TASKS="${EXPERIMENT}/tasks.json"
 
 # exec lets Slurm's pre-timeout USR1 reach Python directly. Python checkpoints
-# after the current complete rollout; it never labels a partial run complete.
+# at the next safe training boundary and labels a partial run interrupted.
 case "$STAGE" in
   train)
     exec "$PYTHON" -m explore_bench train --config "$CONFIG" --seed "$SEED" \
