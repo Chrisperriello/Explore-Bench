@@ -214,6 +214,17 @@ sharing, the same task starts, and the same reward and training settings.
 Training draws maps at reset with replacement. The episode CSV records map
 exposure for completed episodes so we can check the mix afterward.
 
+Five seeds follow the original MAPPO Ada design. A seed identifies one full
+training run, with its own initial network and seeded experience stream. It
+does not identify a robot, worker, or map. Both robots in a worker use the
+same policy weights, and the four workers feed one learner. The same seed
+IDs in the two sensor arms let us organize paired comparisons. The sensors
+produce different observations and trajectories, so each run learns its own
+weights. The earlier MAPPO new-map campaign re-tested existing checkpoints on
+new test maps. This DQN campaign actually trains on the new training split.
+The original MAPPO runs used 1,024,000 steps per seed, so the DQN baseline is
+an expanded run with a smaller training budget.
+
 The original 360° Ada pilot took 16:16 for 4,096 steps. At that same throughput
 the longer run would take about 4 hours 20 minutes per seed. Sensor cost,
 map geometry, and the longer greedy phase can change that rate. The wrapper
@@ -222,7 +233,29 @@ checkpoints on 40 tasks per seed. After selection, sharding evaluation by map
 creates 360 jobs per sensor, each running ten starts. Cap array concurrency
 to suit cluster capacity. The two collections are scored separately.
 
-From a clean Ada checkout containing the expanded configs and generated maps:
+### Submit both sensors with one command
+
+From the existing clean Ada checkout, use a new collection tag:
+
+```bash
+cd ~/Explore-Bench
+bash hpc/jobs/dqn/submit_suite.sh baseline_01
+```
+
+The launcher queues all five stages for each sensor. Each downstream array
+waits for the entire preceding array to finish successfully. This lets either
+sensor advance at its own pace. Evaluation is planned from frozen maps and
+training seed IDs at submission, then loads each selected checkpoint when its
+job starts. Scoring waits for every evaluation shard. The launcher lists the
+ten Slurm job IDs in `~/slurm/data/dqn/dqn_suite_baseline_01/jobs.tsv` as each
+is accepted. If submission itself fails partway through, use that file to
+identify which stages were already accepted. The launcher rejects an existing
+collection tag to prevent duplicate submissions.
+[Slurm array dependencies](https://slurm.schedmd.com/job_array.html#job_dependencies)
+
+### Submit stages manually for an existing collection
+
+For manual runs from a clean Ada checkout containing the expanded configs:
 
 ```bash
 for SENSOR in omni four_beam; do

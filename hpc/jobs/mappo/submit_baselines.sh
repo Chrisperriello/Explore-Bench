@@ -75,14 +75,25 @@ fi
 # config's own frozen task design so it can never drift from it. A new
 # list never overwrites an older one, so earlier arrays keep their lines.
 SHARDS="${LOGS}/shards_$(date +%Y%m%d_%H%M%S).txt"
+SELECTION_JOB="${EXPLORE_DQN_SELECTION_JOB:-}"
+DEPENDENCY=()
+if [[ -n "$SELECTION_JOB" ]]; then
+    if [[ "$METHOD" != dqn || ! "$SELECTION_JOB" =~ ^[0-9]+$ ]]; then
+        echo 'EXPLORE_DQN_SELECTION_JOB requires a DQN config and a Slurm array ID.' >&2
+        exit 2
+    fi
+    DEPENDENCY=("--dependency=afterok:$SELECTION_JOB" --kill-on-invalid-dep=yes)
+fi
 "$PYTHON" - "$CONFIG" "${EXPLORE_MAPPO_SUITES:-familiar unseen}" "${EXPLORE_MAPPO_SHARD_BY:-map}" \
-    "$SELECTIONS" ${EXPLORE_MAPPO_CONTROLLERS:-random wait cost mmpf} > "$SHARDS" <<'PY'
+    "$SELECTIONS" "$SELECTION_JOB" ${EXPLORE_MAPPO_CONTROLLERS:-random wait cost mmpf} > "$SHARDS" <<'PY'
 import json
 import sys
 from pathlib import Path
 from explore_bench.config import configuration, evaluation_tasks, retest_configuration
 spec = configuration(sys.argv[1])
-suites, shard_by, selections, controllers = sys.argv[2].split(), sys.argv[3], sys.argv[4], sys.argv[5:]
+suites = sys.argv[2].split()
+shard_by, selections, selection_job = sys.argv[3:6]
+controllers = sys.argv[6:]
 if not controllers or set(controllers) - {"random", "wait", "cost", "mmpf", "mappo", "dqn"}:
     raise SystemExit("EXPLORE_MAPPO_CONTROLLERS must name random, wait, cost, mmpf, mappo and/or dqn")
 if not suites or set(suites) - {"familiar", "unseen"}:
@@ -94,7 +105,13 @@ method = "dqn" if "dqn" in spec else "mappo"
 if learned - {method}:
     raise SystemExit("learned controller must match the experiment method: " + method)
 seeds = ["-"]
-if learned:
+if selection_job:
+    if controllers != ["dqn"] or not selections:
+        raise SystemExit("deferred selection requires the DQN controller and its selection directory")
+    # The afterok dependency guarantees the selection array runs first.
+    # Each evaluator then loads and verifies its seed's selection as usual.
+    seeds = spec["training_seeds"]
+elif learned:
     if not selections:
         raise SystemExit(method + " needs EXPLORE_MAPPO_SELECTIONS (a selections/ directory)")
     records = sorted(Path(selections).glob("seed_*.json"))
@@ -128,4 +145,4 @@ export EXPLORE_MAPPO_CONFIG="$CONFIG" EXPLORE_MAPPO_SHARDS="$SHARDS" EXPLORE_MAP
 echo "${COUNT} shards listed in ${SHARDS}"
 sbatch --array="0-$((COUNT - 1))%${EXPLORE_MAPPO_CONCURRENCY:-20}" \
     --output="${LOGS}/%A_%a.out" --error="${LOGS}/%A_%a.err" \
-    "$@" hpc/jobs/mappo/run_baseline_shard.sbatch
+    "$@" ${DEPENDENCY[@]+"${DEPENDENCY[@]}"} hpc/jobs/mappo/run_baseline_shard.sbatch
