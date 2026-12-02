@@ -6,10 +6,10 @@ conversation, with a runnable tensor demonstration when it helps. Explain
 the data, dimensions, caller, operation, and consumer. Presenting a lesson
 does not mean Chris has confirmed understanding; questions can change the pace.
 
-The network architecture and replay buffer exist. The DQN learning loop and
-training/evaluation wiring are ahead. Replay precision and capacity for the
-first run are still open. Demonstrations here exercise the code and give
-examples of array shapes.
+The network, replay buffer, learning loop, and evaluation pipeline are
+implemented. The first Ada pilot uses float16 map storage and 10,000 replay
+slots. The earlier demonstrations teach tensor operations, and the later
+training lessons follow the live pipeline from reset to score.
 
 ## Route through the code
 
@@ -20,9 +20,12 @@ examples of array shapes.
 | 3 (presented in chat) | Encoder portion of `QNetwork.__init__`, `nn.ModuleList`, `nn.MaxPool2d`, encoder loop, `enumerate`, saved skips | Follow one robot from 64 x 64 to 4 x 4 |
 | 4a and 4b (presented in chat) | `nn.Linear`, `F.relu`, `nn.LayerNorm`; then tensor indexing, `None`, `.expand`, `torch.cat` | Process extra inputs, then join the summary to spatial features |
 | 5 (next network lesson) | `@staticmethod`, `_double`, `F.interpolate`, `align_corners`, `zip`, `reversed`, slicing, final 1 x 1 convolution, `.squeeze` | Follow decoding and recover the 64 x 64 scores |
-| 6 | `.ndim`, `.shape`, `.device`, `.to`, float32; `torch.from_numpy`/`as_tensor` at the call boundary; `.parameters`, gradient, `.backward`, `no_grad`, `.eval`, `.state_dict` | Explain input checks, learning mechanics, inference, and saving, distinguishing current code from future wiring |
+| 6 | `.ndim`, `.shape`, `.device`, `.to`, float32; `torch.from_numpy`/`as_tensor` at the call boundary; `.parameters`, gradient, `.backward`, `no_grad`, `.eval`, `.state_dict` | Explain input checks, learning mechanics, inference, and saving |
 | 7 | `actor_inputs`, `action_cell`, `action_index`, `qmap_cell`, `frontier_qmap`, `masked_argmax`, `request`; shared session methods | Trace observation to scores to a legal goal and one executed step |
 | Replay (implemented) | `ReplayBuffer`, `append_step`, `ReplayBatch`, `sample` | Follow two robots through one step and get a batch for the learner |
+| [Learning loop](#training-lesson-1-one-trip-through-the-training-loop) | `train_dqn`, `collect_actions`, `WorldBatch` | Follow the initial scan, action, move, reward, and reset |
+| [Q-learning update](#training-lesson-2-how-one-saved-action-changes-the-weights) | `learning_targets`, `update_network` | Work through one prediction, target, loss, and optimizer step |
+| [Evaluation](#training-lesson-3-from-weights-to-a-benchmark-score) | `DQNController`, `validate`, `select`, `evaluate`, `score` | Follow a checkpoint from training to the report |
 
 ## Lesson 1: construction and execution
 
@@ -215,12 +218,10 @@ before following the encoder through its pooling stages.
 
 Convolution is one kind of operation inside the neural network. The complete
 `QNetwork` includes both feature processing and the final Q-value output.
-Q-learning is the rule the future training loop will use to update that
-network using rewards and next observations. Those updates train both the
-feature filters and the scoring layers together. At present we have the
-network and action machinery; replay, training, and full DQN wiring remain.
-The previous complete regression run passed 180 tests; that checks code
-behavior, not an exploration policy's learned performance.
+Q-learning uses rewards and next observations to update that network.
+Those updates train both the feature filters and the scoring layers together.
+See the [training update](#training-lesson-2-how-one-saved-action-changes-the-weights)
+for a numerical example and the code that calculates each target.
 
 ## Lesson 2b: how the weights start
 
@@ -490,3 +491,212 @@ For a hypothetical capacity of three, the first two-robot step fills slots
 0 and 1. The next step writes to slots 2 and 0. The next sample can draw from
 the three newest robot experiences. If a sample has size two, the input maps
 have shape `[2, 8, 64, 64]` and the next mask has shape `[2, 64, 64]`.
+
+## Research foundations
+
+- Mnih et al. (2015) describe minimizing error on experience samples “drawn
+  uniformly at random from the pool of stored samples.” Algorithm 1 combines
+  epsilon-greedy action collection, experience replay, and a periodically
+  refreshed target network. Our observations are robot maps and radio features.
+  Our actions are masked frontier locations. Both robots use the same weights.
+  [Mnih et al., Algorithm 1](https://web.stanford.edu/class/psych209/Readings/MnihEtAlHassibis15NatureControlDeepRL.pdf)
+- Yamauchi describes frontiers as “regions on the boundary between open space
+  and unexplored space.” Our implementation identifies the known-free side of
+  that boundary, groups the cells, and passes reachable representative
+  locations to DQN. The simulator supplies frontier geometry. The network
+  learns how to score the choices it is offered.
+  [Yamauchi, 1997](https://www.cs.cmu.edu/~motionplanning/papers/sbp_papers/integrated1/yamauchi_frontiers.pdf)
+- Explore-Bench describes Level-0 as “especially designed for fast DRL
+  training.” We reuse its grid-based setting, sensor and A* components, and
+  the project's shared Level-0 research workflow. The project's fixed clock
+  executes one route edge per decision, and this pilot routes through delivered
+  belief. The pilot is a new experiment within that benchmark.
+  [Explore-Bench, Sections V and VI](https://arxiv.org/abs/2202.11931)
+- Ronneberger et al. describe a “contracting path to capture context” and an
+  expanding path for localization. The same design idea provides a vocabulary
+  for our encoder, decoder, and skip connections. We use fixed interpolation,
+  a separate non-map branch, and a single Q-value per location.
+  [U-Net, Section 2](https://arxiv.org/abs/1505.04597)
+
+## Training lesson 1. One trip through the training loop
+
+```mermaid
+flowchart LR
+    A["Saved map and seeded spawn"] --> B["Session reset and initial sensing"]
+    B --> C["Actor observation and legal mask"]
+    C --> D["Pick one legal action per robot"]
+    D --> E["Route one edge, sense, share, reward"]
+    E --> F["Save each robot transition"]
+    E --> C
+    F --> G["Sample a batch and update online Q"]
+    G --> D
+```
+
+1. **Start the learner.** [`__main__.py`](../../explore_bench/__main__.py)
+   parses the CLI. [`config.py`](../../explore_bench/config.py) loads the experiment
+   and checks its settings and map files. The `dqn` key sends
+   [`training.train`](../../explore_bench/training.py) to
+   [`train_dqn`](../../explore_bench/dqn_training.py). The learner initializes
+   its random sources, online network, identical target copy, Adam optimizer,
+   float16-backed replay, and run metadata. The online network supplies
+   predictions and receives gradient updates. The target copy supplies the
+   future-value estimates between refreshes. The first weight export is the
+   initialized network at step zero.
+2. **Start one two-robot episode.** [`TrainingWorld.reset`](../../explore_bench/worlds.py)
+   selects a saved training map and an episode seed. `task_for` reads its
+   occupancy grid, chooses distinct free start cells and headings, and records
+   the map hash. [`Session.reset_task`](../../explore_bench/session.py) loads
+   the same map, senses at both starts, and initializes the communication
+   broker and position histories. This sensing happens at step zero before
+   a policy action earns any reward. Coverage at reset can already be above
+   zero.
+3. **Build what each robot sees.** The shared
+   [observation builder](../../onpolicy/onpolicy/envs/GridEnv/observations.py)
+   creates four private map channels (observed cells, obstacles, self pose,
+   and own path history) and four delivered-map channels (known cells,
+   obstacles, peer pose and peer freshness). `actor_inputs` puts delivered
+   maps first, yielding `[2, 8, 64, 64]` for this one world. It also produces
+   `[2, 50]` from 8 patch candidates × 5 features, 8 radio-status values,
+   and 2 identity entries. DQN consumes the actor fields. The critic-only
+   fields and the two extra frontier helper arrays stay outside the network.
+4. **Find and choose a legal goal.** `frontier_candidates` finds known-free
+   cells with a north, south, east, or west unknown neighbor. It groups them
+   with eight-neighbor connectivity and chooses the real cell closest to each
+   group's mean position. `frontier_targets` filters representatives whose
+   destination is free and reachable. `frontier_qmap` projects these to
+   the 64 × 64 grid. A collision in a Q-map cell keeps the target closest
+   to that cell's center, with deterministic ties. A robot with no reachable
+   frontier gets one legal action, staying at its current position. The mask
+   says which cells are legal. The goal lookup says which exact full-resolution
+   cell a legal index means. Both are recomputed when the observation changes.
+5. **Move, sense, and get a reward.** [`Session.step_request`](../../explore_bench/session.py)
+   receives exact `motion_goals` and communication action zero. It routes
+   through the robot's delivered belief using bounded A*, moves at most one
+   edge, updates heading when it moves, and senses at the resulting pose.
+   The [sensor module](../../onpolicy/onpolicy/envs/GridEnv/sensors.py)
+   uses the true map to simulate visibility at that pose. The
+   [communication broker](../../onpolicy/onpolicy/envs/GridEnv/communication.py)
+   merges what each robot has sensed under perfect sharing. The simulator's
+   access to the true map for sensing and coverage is separate from what the
+   controller receives for action selection.
+6. **Record and continue.** Coverage counts the union of cells sensed by
+   either robot, among ground-truth cells whose value differs from the
+   unknown/outside value. The reward is 0.02 times newly covered team cells,
+   plus 0.10 if coverage reaches 99%, minus each robot's communication cost.
+   Perfect sharing produces the same task reward for both robots in this
+   pilot. Each robot still gets its own replay row. At reset, the collector
+   uses the new episode's observation for its next decision. Replay uses the
+   ending observation for the action that earned the reward.
+
+The loop connects these steps in four lines. Each `actor` is the observation
+dictionary for the robots in one world. The outer process handles network
+inference and stores replay, and `WorldBatch.step` sends requests to four
+independent worker processes in the pilot.
+
+```python
+actions = collect_actions(online, actors, epsilon, rng, device)
+results = worlds.step([request(row, actor) for row, actor in zip(actions, actors)])
+steps += len(results)
+for actor, row, result in zip(actors, actions, results):
+    replay.append_step(actor, row, result)
+```
+
+`collect_actions` samples independently for each robot. During warm-up it
+chooses uniformly among that robot's legal actions. Later the probability of a
+random legal action is epsilon, with the highest-scoring legal action chosen
+otherwise. The 4,096-step pilot yields 8,192 robot transitions. With four
+worlds, one parent iteration yields four environment steps and eight replay
+rows. Warm-up reaches 512 rows after 256 environment steps, or 64 parent
+iterations. The first optimizer update runs at step 256. Then the learner
+updates every eight environment steps, for 481 updates in a complete pilot.
+[Collector and schedule](../../explore_bench/dqn_training.py)
+
+## Training lesson 2. How one saved action changes the weights
+
+A Q-value is an estimate of discounted future reward for taking one action
+in the current observation and then following good actions afterward. The
+network predicts a value for the action that actually happened. The target
+combines the immediate reward with its estimate of the best legal next move.
+Reusing older transitions collected under different weights or random actions
+is the **off-policy** part of DQN. The behavior that collected a row may
+have taken a different next action than the one used in this target.
+
+```python
+scores = target(next_maps, next_other).flatten(1)
+best = scores.masked_fill(~next_mask.flatten(1), -torch.inf).amax(dim=1)
+return rewards + gamma * best.masked_fill(terminated, 0.0)
+```
+
+In a hypothetical batch row, suppose the robot earned 0.40 for 20 new team
+cells. At the next observation, two legal actions score 1.2 and 2.0, and an
+illegal cell scores 50.0. Masking removes the illegal score. With
+`gamma = 0.99`, the target is `0.40 + 0.99 × 2.0 = 2.38`. If the learning
+reward were 0.50 at a success transition, including the success bonus, the
+target would be 0.50 regardless of the next scores.
+
+A 1,000-step cap is a **truncation**, so the target still includes the
+future-value estimate from the final observation. Reaching the actual
+coverage goal is a **termination**, so the future-value term is zero.
+Pardo et al. describe “bootstrapping from the value of the state at the end
+of each partial episode” when the time limit is external to the task.
+Benchmark scoring still marks an episode that reaches the cap below 99%
+as a failure. That scoring rule and the learning target serve different purposes.
+[Learning target](../../explore_bench/dqn_training.py) ·
+[Pardo et al., 2018](https://proceedings.mlr.press/v80/pardo18a.html)
+
+```python
+predicted = online(maps, other).flatten(1).gather(1, actions[:, None]).squeeze(1)
+expected = learning_targets(target, next_maps, next_other, mask, rewards, terminated, training["gamma"])
+loss = F.smooth_l1_loss(predicted, expected)
+```
+
+For a batch of 16 robot transitions the online Q output is `[16, 64, 64]`.
+Flattening gives `[16, 4096]` and `gather` takes the previously executed
+action from each row. This yields 16 predictions matched to 16 targets.
+Smooth L1 loss is quadratic for small errors and linear for large errors.
+The trainer backpropagates through the online predictions, clips the
+gradient norm at 10, and takes an Adam step at learning rate 0.0001.
+The target calculation runs with gradients off. Every 100 optimizer updates,
+the learner copies the online weights to the target network.
+The same target network supplies the next-action ranking and its value.
+[Optimizer and target refresh](../../explore_bench/dqn_training.py) ·
+[Mnih et al., training methods](https://web.stanford.edu/class/psych209/Readings/MnihEtAlHassibis15NatureControlDeepRL.pdf)
+
+## Training lesson 3. From weights to a benchmark score
+
+`save_policy` publishes an immutable checkpoint directory with `actor.pt`
+and a manifest containing the configuration and weight hashes.
+`DQNController` checks those hashes and loads the network once, then runs
+greedy legal-action inference without collecting replay or fitting weights.
+`evaluation.validate` runs both the initialized and the trained checkpoints
+on the same 20 tasks. `scoring.select` ranks them using those validation
+outcomes. The winner can be the initialized checkpoint. `evaluate` then
+loads the winner and runs the familiar and unseen suites using fixed task
+seeds. [Checkpoint loader](../../explore_bench/dqn.py) ·
+[Evaluation stages](../../explore_bench/evaluation.py)
+
+[`recording.py`](../../explore_bench/recording.py) saves measured coverage,
+motion, and communication by episode, step, and robot. Training records
+completed episodes and the learner logs optimizer updates separately.
+[`scoring.py`](../../explore_bench/scoring.py) checks artifact hashes and
+paired-task identities, then computes metrics such as success rate, final
+coverage, coverage area under the curve, and capped time to 99%. Area under
+the curve summarizes coverage over the episode horizon, so earlier coverage
+helps the score. One training seed yields one policy result per suite and
+no across-training-seed confidence interval.
+
+### What we can compare with MAPPO
+
+Both methods solve the same fixed-step task with the same actor observation
+fields, sensors, communication, reward and coverage definitions. MAPPO's
+actor learns a coordinate policy and its centralized critic estimates state
+value during training. The simulator snaps MAPPO's coordinates to viable
+frontier goals. DQN predicts per-robot action values with a shared network
+and uses legal actions directly. Its target network is a copy of the Q-model.
+The actor architecture, action representation, and training recipe also
+differ. The comparison measures the complete methods under the common
+benchmark settings. A single integration pilot establishes a path from data
+collection to scoring. Learning and generalization require controlled
+comparisons on repeated seeds and held-out maps.
+[Project design decisions](plan.md#decision-log) ·
+[Yu et al., MAPPO](https://arxiv.org/abs/2103.01955)

@@ -1,14 +1,17 @@
 # DQN plan (step 3 of [research-plan.md](../research-plan.md))
 
-Goal: a value-based learner compared with MAPPO under the same session,
-observation, reward, clock and evaluation, so the comparison changes the
-learning algorithm and the discrete action it needs, nothing else.
+The goal is to compare a value-based learner with MAPPO under the same session,
+actor observation fields, rewards, movement clock, and evaluation protocol.
+The methods differ in the learning rule, network, action representation, and
+training recipe. The pilot tests whether DQN runs through that protocol.
+
+See the [Ada commands](#start-the-ada-jobs) and the [code walkthrough](walkthrough.md).
 
 ## What it builds on
 
 - **Clock.** Every controller chooses a goal for each robot every step; the
   robot then moves one cell (0.1 m, or 0.14 m diagonally) along the A* path
-  to that goal (`route(...)[:2]`, explore_bench/session.py:240) and senses.
+  to that goal (`route(...)[:2]` in [Session.step_request](../../explore_bench/session.py#L257)) and senses.
   The goal is a heading for one step, not a commitment.
 - **MAPPO's action.** A 2-D Gaussian per robot, squashed to [0, 1] by a
   sigmoid (`requests`, explore_bench/mappo.py:43), then snapped to the
@@ -17,11 +20,12 @@ learning algorithm and the discrete action it needs, nothing else.
 - **Reused unchanged.** `Session.step_request` (no learning code), the
   controller protocol (explore_bench/controllers.py), `evaluate()` and
   scoring (keyed by controller name), `WorldBatch` training worlds.
-- **MAPPO-only, needs a DQN counterpart.** The `training` block of
-  explore_bench/config.py (PPO keys, unknown keys rejected),
-  explore_bench/checkpoints.py (actor/critic contents), `validate()` in
-  explore_bench/evaluation.py and the `evaluate` command in
-  explore_bench/__main__.py (both build only `ActorController`).
+- **Method-specific pieces.** `config.py` resolves DQN settings from the
+  optional `dqn` block. `training.py` dispatches to `dqn_training.py`.
+  `evaluation.py` loads the controller suited to the training configuration,
+  and the `evaluate` command can infer the method from the selection record.
+  `checkpoints.py` still owns MAPPO's actor/critic and resume state. DQN uses
+  its own weight export with the same `actor.pt` filename for evaluation.
 - **Provenance side effect.** Every `.py` under explore_bench/ and
   onpolicy/onpolicy/ is hashed into each run (explore_bench/artifacts.py:58)
   and resuming requires equal hashes, so MAPPO training runs made before the
@@ -55,21 +59,17 @@ learning algorithm and the discrete action it needs, nothing else.
    controller for validation and evaluation. Select a checkpoint per training
    seed using validation tasks, then evaluate it on held-out tasks and score
    through the shared pipeline.
-6. **Local checks and Ada pilot.** First check legal action selection and
-   learning targets for ordinary steps, success, and timeouts. On tiny maps,
-   verify that training updates the network, a saved checkpoint reloads, and
-   train → validate → select → evaluate → score works end to end. Check
-   learning separately by comparing the trained policy with random legal
-   actions on a tiny training problem. Then run one short Ada job through
-   the pipeline and measure elapsed time, peak RAM, and checkpoint size to
-   set resources for a longer pilot. Use 360° sensing, belief routing, and
-   perfect sharing as the proposed first setting.
+6. **Local checks and Ada pilot.** The local DQN/MAPPO regression run passed
+   41 tests, including an end-to-end DQN CLI test on tiny fixtures. The first
+   Ada pilot completed training, validation, selection, evaluation, and scoring.
+   Assess policy improvement separately against random legal actions and
+   across independent training runs.
 
 ## Decision log
 
 | ID | Question | Choice | Why | Date |
 |---|---|---|---|---|
-| D0 | Score every frontier, or a fixed list? | Q-map over a 64 x 64 grid, illegal cells masked | A fixed output needs a fixed meaning; a location keeps one, frontier #k does not. Every frontier gets a score. | 2026-11-12 |
+| D0 | Score frontier locations, or rank a fixed list? | Q-map over a 64 x 64 grid, illegal cells masked | One action index keeps its spatial meaning across observations. When several frontier representatives project to the same cell, D1 keeps one target. | 2026-11-12 |
 | D1 | Which cells are legal, where the mask comes from, what request is sent | Legal = Q-map cells holding a reachable frontier target; the session computes the mask from the full-resolution belief; the action is sent as that target's exact cell (`motion_goals`) | One action per real choice; the blurred 64 x 64 channels would allow cells with no frontier; Q-learning must credit the executed action, and snapping to a neighbour's frontier would break that | 2026-11-12 |
 | D1b | What a robot does when it has no reachable frontier | A "stay" action (its own Q-map cell, goal = its position), legal only then | Keeps the learning target's max over legal next actions defined; waiting still earns the teammate's team reward, so treating it as worth 0 is wrong; MAPPO and the classical planners also stay; an always-legal stay would give DQN an option the others lack | 2026-11-12 |
 | D2a | Q-network inputs | Complete MAPPO actor inputs: `global_obs` and `global_merge_obs` (8 map channels total), `vector` (robot identity), `comm_candidates`, and `comm_status`. The legal mask is applied to the output only | Matches the information available to MAPPO; giving the mask as an input channel is a later ablation if DQN struggles. Original choice 2026-11-13; complete input list confirmed 2026-11-16 | 2026-11-16 |
@@ -100,16 +100,155 @@ The pilot checkpoints store weights only. Exact training resume requires
 persisting replay, optimizer, target network, random generator, and world
 state in a later change.
 
+### Start the Ada jobs
+
+On Ada, run from the Explore-Bench checkout. Update the checkout to include
+the DQN commits through `d038b53`. A working `.conda-env/bin/python` is required.
+If the environment needs setup, follow the [compute-allocation setup](../setup.md#one-setup-command).
+Use a fresh collection ID if any previous attempt already wrote stage outputs.
+
 ```bash
-bash hpc/jobs/mappo/submit.sh train dqn_omni_pilot_01 experiments/dqn_omni_3p5_pilot_v1.json
+cd ~/Explore-Bench
+git pull --ff-only origin master
+git log -3 --oneline
+RUN=dqn_omni_pilot_01
+CONFIG=experiments/dqn_omni_3p5_pilot_v1.json
+bash hpc/jobs/mappo/submit.sh train "$RUN" "$CONFIG" --partition=ada
 ```
 
-After training completes, pass `validate`, `select`, `evaluate`, and `score`
-to the same wrapper in order. Its DQN data and log paths are under
-`../slurm/data/dqn/` and `../slurm/logs/dqn/`. Check the job's elapsed time and
-peak resident memory in `sacct` before sizing a larger run. The one-seed pilot
-measures pipeline behavior and resource use. Assess learning separately using
-a random-legal-action comparison and repeated training seeds.
+The wrapper prints a Slurm job ID. Use `squeue -u "$USER"` for queue state and
+`sacct -j JOB_ID --format=JobID,State,ExitCode,Elapsed,ReqMem,MaxRSS` after
+substituting that ID. Read the job-step rows as well as the parent row for
+memory accounting. Look for `COMPLETED` and exit code `0:0` before submitting
+the next stage. Also check that the training manifest reports `"status": "complete"`
+and `"environment_steps": 4096`.
+[Slurm accounting documentation](https://slurm.schedmd.com/sacct.html)
+
+Submit each of the following separately after the previous stage succeeds.
+Reassign `RUN` and `CONFIG` if you open a new shell.
+
+```bash
+bash hpc/jobs/mappo/submit.sh validate "$RUN" "$CONFIG" --partition=ada
+bash hpc/jobs/mappo/submit.sh select   "$RUN" "$CONFIG" --partition=ada
+bash hpc/jobs/mappo/submit.sh evaluate "$RUN" "$CONFIG" --partition=ada
+bash hpc/jobs/mappo/submit.sh score    "$RUN" "$CONFIG" --partition=ada
+```
+
+From the repository root, the collection is `../slurm/data/dqn/$RUN/` and
+logs are `../slurm/logs/dqn/$RUN/<stage>/<array-job-id>_0.{out,err}`. The
+training files are in `train/seed_1/`. The final report is `scores/report.md`.
+If training hits the time limit, the signal handler attempts to export the
+latest weights and marks the attempt interrupted. For a complete pilot, use a
+fresh collection ID and a longer time request if needed. Selection requires
+a complete training attempt.
+
+### Job counts, runtime, and resources
+
+| Stage | Work in this pilot | Main outputs |
+| --- | --- | --- |
+| Prepare | Runs inside the submit wrapper. Reads existing maps, hashes them, and freezes 120 tasks with seeded starts and headings. | `tasks.json` |
+| Train | Runs 4,096 joint-robot environment steps across four worlds. Warm-up finishes at step 256 and the pilot schedules 481 gradient updates. | `train/seed_1/manifest.json`, `updates.csv`, completed `episodes.csv` rows, two weight snapshots |
+| Validate | Runs 20 validation tasks for each of two snapshots, up to 40,000 simulator steps total. | `validation/seed_1/` with per-checkpoint traces |
+| Select | Ranks the two checkpoints by success rate, coverage AUC, capped time to 99%, then earlier step on a tie. | `selections/seed_1.json` |
+| Evaluate | Runs the selected snapshot greedily on 80 familiar and 20 unseen tasks, up to 100,000 simulator steps total. | `evaluation/seed_1/` with episode, step, and robot traces |
+| Score | Verifies the recorded results and aggregates metrics separately for familiar and unseen tasks. | `scores/` with CSVs, report, and input inventory |
+
+The first Ada 360° training job (`26315`) completed in 16:16, and Slurm
+reported 2.49 GiB MaxRSS for the batch step. Evaluation (`26322`) took
+5:37:57 for 100 episodes, and scoring (`26323`) took 20 seconds. Validation
+selected the step-zero checkpoint, which had 3 of 20 successes and 66.2%
+mean final coverage. The step-4,096 checkpoint had 1 of 20 successes and
+72.9% mean final coverage on the same tasks.
+
+The two measured local optimizer rows landed at about 43.65 s (step 256)
+and 49.99 s (step 264), measured inside the training loop. Extending that one
+post-warm-up interval across the pilot gives about **52 minutes** as a local
+reference. The original Ada planning estimate was **30–120 minutes for
+training**. The observed result above supersedes it for this pilot.
+For a timing scenario, if serial evaluation costs 0.05–0.20 wall-clock seconds
+per decision and every episode reaches its cap, validation takes **33 minutes
+to 2 hours 13 minutes** and evaluation **1 hour 23 minutes to 5 hours 33 minutes**.
+These are scenario estimates. Ada throughput, early success, trace I/O, and queue
+time determine the actual duration. Selection and scoring read existing files
+and should take seconds to a few minutes. Queue waits apply to all jobs.
+At 0.5 seconds per step, a capped 100,000-step evaluation would take almost
+14 hours. Use the validation pace to decide whether to pass a longer
+`--time` request for evaluation.
+
+The wrapper requests **one node, one Slurm task, eight CPUs, 16 GiB RAM,
+and a 12-hour wall-time limit per stage**. This pilot uses CPU PyTorch and
+four simulator worker processes during training, with a learner process and
+one PyTorch compute thread. Validation and evaluation each run one simulator
+in series on CPU. The replay array capacity is about **1.23 GiB of host RAM**.
+The remaining memory covers the simulator workers, model, optimizer, training
+tensors, and interpreter. Each observed pilot weight file was about **9.2 MiB**.
+Validation and evaluation also write full CSV traces. Each recorded grid
+decision can create a team row and two robot rows, so trace disk usage grows
+with the number of decisions. Replay lives in RAM during training.
+
+Every stage uses the saved `.pgm` files under `onpolicy/onpolicy/envs/GridEnv/datasets/`.
+The pilot inherits eight training maps, two validation maps, and two unseen
+test maps from `config.py`. Training samples a saved map and seeded spawn poses
+at each reset. Task preparation records fixed starts on those same files.
+Map generators and the frozen `rooms_v1` and HouseExpo suites belong to other
+experiments. The simulator builds a fresh robot belief map from sensor readings
+during each episode.
+
+## Expanded two-sensor baseline
+
+The expanded configs use the same 40 newly generated training layouts, four
+separate validation layouts, and 32 unseen layouts for both sensors. The unseen
+split keeps the original two test layouts and all 30 `rooms_v1` maps. The
+previously frozen test maps stay held out from training and checkpoint
+selection. The new generated maps omit solid courtyards. The existing
+`rooms_v1` maps stay intact for historical comparisons. Some courtyard
+layouts have a coverage ceiling below 99%, so include coverage and AUC
+alongside raw success when interpreting that suite.
+
+Each sensor trains five independent seeds, with four workers per seed,
+65,536 environment steps per run, and checkpoints at 0, 32,768, and 65,536.
+Replay uses 25,000 float16 slots (about 3.07 GiB), 2,048 initial random
+robot transitions, and samples of 16. Epsilon declines from 1.0 to 0.1 over
+50,000 environment steps. Both sensor arms use belief routing, perfect
+sharing, the same task starts, and the same reward and training settings.
+Training draws maps at reset with replacement. The episode CSV records map
+exposure for completed episodes so we can check the mix afterward.
+
+The original 360° Ada pilot took 16:16 for 4,096 steps. At that same throughput
+the longer run would take about 4 hours 20 minutes per seed. Sensor cost,
+map geometry, and the longer greedy phase can change that rate. The wrapper
+requests 12 hours per training job by default. Validation compares three
+checkpoints on 40 tasks per seed. After selection, sharding evaluation by map
+creates 360 jobs per sensor, each running ten starts. Cap array concurrency
+to suit cluster capacity. The two collections are scored separately.
+
+From a clean Ada checkout containing the expanded configs and generated maps:
+
+```bash
+for SENSOR in omni four_beam; do
+  RUN="dqn_${SENSOR}_baseline_01"
+  CONFIG="experiments/dqn_${SENSOR}_3p5_baseline_v1.json"
+  bash hpc/jobs/mappo/submit.sh train "$RUN" "$CONFIG" --partition=ada
+done
+```
+
+Run `validate`, then `select`, with the same collection and config. Wait for
+all five array tasks to succeed before submitting the next stage. Once all five
+selections exist per sensor, run the map shards for that collection:
+
+```bash
+EXPLORE_MAPPO_CONTROLLERS=dqn \
+EXPLORE_MAPPO_CONCURRENCY=8 \
+EXPLORE_MAPPO_SELECTIONS="$HOME/slurm/data/dqn/$RUN/selections" \
+  bash hpc/jobs/mappo/submit_baselines.sh "$RUN" "$CONFIG" --partition=ada --time=04:00:00
+```
+
+Once the evaluation array completes successfully, run `submit.sh score` for
+that collection. The scorer pools the map shards by seed and suite. The suite
+keeps step zero as a validation reference and selects only from the two trained
+checkpoints. Report each winner's validation metrics against its own step-zero
+reference alongside the held-out scores. The original pilot's selection rule
+still permits step zero.
 
 ### Q-network input audit (2026-11-16)
 
