@@ -47,7 +47,7 @@ if [ "${EPISODE:--}" != - ]; then
     NAME="${NAME}__seed_${EPISODE}"
     FILTER+=(--seeds "$EPISODE")
 fi
-if [ "$CONTROLLER" = mappo ]; then
+if [ "$CONTROLLER" = mappo ] || [ "$CONTROLLER" = dqn ]; then
     # Re-test a trained policy: the selection fixes the checkpoint, the
     # config supplies only the new test maps (retest_configuration).
     POLICY=(--selection "${EXPLORE_MAPPO_SELECTIONS:?}/seed_${TRAINING_SEED}.json")

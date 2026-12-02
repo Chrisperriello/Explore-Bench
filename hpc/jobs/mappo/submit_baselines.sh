@@ -53,8 +53,9 @@ fi
 CONFIG=$("$PYTHON" -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).resolve())' "$CONFIG")
 # Same layout as submit.sh, so baselines sit beside the MAPPO stages of the
 # same collection and one `score` call can read both.
-ROOT="${REPOSITORY}/../slurm/data/mappo/${COLLECTION}"
-LOGS="${REPOSITORY}/../slurm/logs/mappo/${COLLECTION}/baselines"
+METHOD=$("$PYTHON" -c 'import sys; from explore_bench.config import configuration; print("dqn" if "dqn" in configuration(sys.argv[1]) else "mappo")' "$CONFIG")
+ROOT="${REPOSITORY}/../slurm/data/${METHOD}/${COLLECTION}"
+LOGS="${REPOSITORY}/../slurm/logs/${METHOD}/${COLLECTION}/baselines"
 mkdir -p "$ROOT" "$LOGS"
 # Reuse the collection's task table if MAPPO training already created it;
 # otherwise freeze one now. Either way MAPPO and the controls share it.
@@ -82,16 +83,20 @@ from pathlib import Path
 from explore_bench.config import configuration, evaluation_tasks, retest_configuration
 spec = configuration(sys.argv[1])
 suites, shard_by, selections, controllers = sys.argv[2].split(), sys.argv[3], sys.argv[4], sys.argv[5:]
-if not controllers or set(controllers) - {"random", "wait", "cost", "mmpf", "mappo"}:
-    raise SystemExit("EXPLORE_MAPPO_CONTROLLERS must name random, wait, cost, mmpf and/or mappo")
+if not controllers or set(controllers) - {"random", "wait", "cost", "mmpf", "mappo", "dqn"}:
+    raise SystemExit("EXPLORE_MAPPO_CONTROLLERS must name random, wait, cost, mmpf, mappo and/or dqn")
 if not suites or set(suites) - {"familiar", "unseen"}:
     raise SystemExit("EXPLORE_MAPPO_SUITES must name familiar and/or unseen")
 if shard_by not in ("map", "episode"):
     raise SystemExit("EXPLORE_MAPPO_SHARD_BY must be map or episode")
+learned = set(controllers) & {"mappo", "dqn"}
+method = "dqn" if "dqn" in spec else "mappo"
+if learned - {method}:
+    raise SystemExit("learned controller must match the experiment method: " + method)
 seeds = ["-"]
-if "mappo" in controllers:
+if learned:
     if not selections:
-        raise SystemExit("mappo needs EXPLORE_MAPPO_SELECTIONS (a selections/ directory)")
+        raise SystemExit(method + " needs EXPLORE_MAPPO_SELECTIONS (a selections/ directory)")
     records = sorted(Path(selections).glob("seed_*.json"))
     if not records:
         raise SystemExit("no seed_*.json selections in " + selections)
@@ -100,8 +105,10 @@ if "mappo" in controllers:
     for record in records:
         retest_configuration(json.loads(record.read_text())["configuration"], spec)
     seeds = [record.stem.split("_", 1)[1] for record in records]
+    if method == "dqn" and set(map(int, seeds)) != set(spec["training_seeds"]):
+        raise SystemExit("DQN sharding requires one selection per configured training seed")
 for controller in controllers:
-    for training_seed in (seeds if controller == "mappo" else ["-"]):
+    for training_seed in (seeds if controller in learned else ["-"]):
         for suite in suites:
             tasks = evaluation_tasks(spec, suite)
             if shard_by == "map":

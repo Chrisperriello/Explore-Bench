@@ -102,6 +102,7 @@ DQN_DEFAULTS = {
     "replay_capacity": 10000, "batch_size": 16, "warmup_transitions": 512,
     "update_interval": 8, "target_update_interval": 100,
     "epsilon_start": 1.0, "epsilon_end": 0.1, "epsilon_decay_steps": 10000,
+    "selection_min_steps": 0,
 }
 
 
@@ -122,6 +123,9 @@ def dqn_settings(spec):
     if any(type(value) not in (int, float) for value in (start, end)) or not 0 <= end <= start <= 1:
         raise ValueError("DQN requires 0 <= epsilon_end <= epsilon_start <= 1")
     workers = spec["training"]["num_envs"]
+    min_steps = settings["selection_min_steps"]
+    if type(min_steps) is not int or not 0 <= min_steps <= spec["training"]["total_steps"]:
+        raise ValueError("dqn.selection_min_steps must be between zero and the training step budget")
     if settings["update_interval"] % workers:
         raise ValueError("DQN update interval must be a multiple of num_envs")
     if spec["communication"]["mode"] not in ("perfect", "none"):

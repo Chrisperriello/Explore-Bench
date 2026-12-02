@@ -160,7 +160,11 @@ def select(validation_directory, output):
         candidates.append(dict(entry, score=statistics_row))
     if not candidates or len(candidates) != validation["checkpoint_count"]:
         raise ValueError("checkpoint validation inventory is incomplete")
-    best = min(candidates, key=lambda item: (-item["score"]["success_rate"],
+    minimum = validation["configuration"].get("dqn", {}).get("selection_min_steps", 0)
+    eligible = [item for item in candidates if item["environment_steps"] >= minimum]
+    if not eligible:
+        raise ValueError("no validated checkpoints meet the configured selection step minimum")
+    best = min(eligible, key=lambda item: (-item["score"]["success_rate"],
                -item["score"]["mean_coverage_auc"], item["score"]["mean_capped_T99"], item["environment_steps"]))
     output.parent.mkdir(parents=True, exist_ok=True)
     write_json(output, {"kind": "selection", "status": "complete", "configuration": validation["configuration"],

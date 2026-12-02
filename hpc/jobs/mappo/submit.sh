@@ -31,6 +31,7 @@ export EXPLORE_BENCH_ROOT="$REPOSITORY"
 export EXPLORE_MAPPO_DIRECTORY="$ROOT"
 export EXPLORE_MAPPO_CONFIG="$CONFIG"
 export EXPLORE_MAPPO_STAGE="$STAGE"
+export EXPLORE_POLICY_METHOD="$METHOD"
 LAST=$((COUNT - 1))
 if [ "$STAGE" = score ]; then LAST=0; fi
 sbatch --job-name="level0-${METHOD}" --array="0-${LAST}%${EXPLORE_MAPPO_CONCURRENCY:-2}" \

@@ -48,8 +48,29 @@ case "$STAGE" in
       --tasks "$TASKS" --output "${EXPERIMENT}/evaluation/seed_${SEED}"
     ;;
   score)
-    exec "$PYTHON" -m explore_bench score --inputs "${EXPERIMENT}"/evaluation/seed_* \
-      --output "${EXPERIMENT}/scores"
+    shopt -s nullglob
+    INPUTS=()
+    for RUN in "${EXPERIMENT}"/evaluation/seed_*; do
+      if [[ -f "$RUN/manifest.json" ]]; then
+        INPUTS+=("$RUN")
+      else
+        SHARDS=("$RUN"/*/manifest.json)
+        for MANIFEST in "${SHARDS[@]}"; do INPUTS+=("${MANIFEST%/manifest.json}"); done
+      fi
+    done
+    if [[ ${#INPUTS[@]} -eq 0 ]]; then
+      echo 'No evaluation manifests found.' >&2
+      exit 1
+    fi
+    if [[ "${EXPLORE_POLICY_METHOD:-mappo}" == dqn ]]; then
+      EXPECTED_COUNT=$("$PYTHON" -c 'import sys; from explore_bench.config import configuration; print(len(configuration(sys.argv[1])["training_seeds"]))' "$CONFIG")
+      EVALUATED=("${EXPERIMENT}"/evaluation/seed_*)
+      if [[ ${#EVALUATED[@]} -ne $EXPECTED_COUNT ]]; then
+        echo "Expected ${EXPECTED_COUNT} DQN evaluation seed directories." >&2
+        exit 1
+      fi
+    fi
+    exec "$PYTHON" -m explore_bench score --inputs "${INPUTS[@]}" --output "${EXPERIMENT}/scores"
     ;;
   *) exit 2 ;;
 esac

@@ -196,7 +196,7 @@ def test_dqn_cli_trains_and_scores_a_checkpoint(tmp_path):
     from explore_bench.__main__ import main
 
     make_spec(tmp_path, dqn={"replay_capacity": 32, "batch_size": 2, "warmup_transitions": 4,
-                            "update_interval": 2, "target_update_interval": 2})
+                            "update_interval": 2, "target_update_interval": 2, "selection_min_steps": 4})
     config = str(tmp_path / "configuration.json")
     tasks, train, validation, selection, evaluation, scores = (
         str(tmp_path / name) for name in ("tasks.json", "train", "validation", "selection.json", "evaluation", "scores"))
@@ -210,6 +210,9 @@ def test_dqn_cli_trains_and_scores_a_checkpoint(tmp_path):
     assert (manifest["method"], manifest["replay_map_dtype"], manifest["updates"]) == ("dqn", "float16", 4)
     assert main(["validate", "--training-run", train, "--tasks", tasks, "--output", validation]) == 0
     assert main(["select", "--validation", validation, "--output", selection]) == 0
+    selected = json.loads((tmp_path / "selection.json").read_text())
+    assert {candidate["environment_steps"] for candidate in selected["candidates"]} == {0, 4, 8}
+    assert selected["selected"]["environment_steps"] in (4, 8)
     assert main(["evaluate", "--selection", selection, "--tasks", tasks, "--output", evaluation]) == 0
     assert main(["score", "--inputs", evaluation, "--output", scores]) == 0
     assert "dqn,unseen" in (tmp_path / "scores" / "aggregate.csv").read_text()
