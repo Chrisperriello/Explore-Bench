@@ -1,0 +1,1420 @@
+{
+  "schema": 1,
+  "name": "dqn_rooms_train_v1",
+  "source": "rooms",
+  "created_utc": "2026-12-02T00:37:53.959938+00:00",
+  "commit": "d038b53f223aaba19d1b58f82abfc58d09eb89a6",
+  "sources_dirty": false,
+  "parameters": {
+    "seed": 10001,
+    "splits": {
+      "train": 40,
+      "validation": 4
+    },
+    "smoke_steps": 3,
+    "extra_doors": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "courtyards": [
+      0
+    ]
+  },
+  "generator": {
+    "size": 250,
+    "margin": 20,
+    "min_room": 30,
+    "door": [
+      10,
+      16
+    ],
+    "min_passage": 9,
+    "min_courtyard": 40,
+    "area_m2": [
+      100,
+      400
+    ]
+  },
+  "grid": {
+    "resolution_m": 0.1,
+    "free": 254,
+    "wall": 0,
+    "outside": 205
+  },
+  "attempts": 44,
+  "rejected": [],
+  "splits": {
+    "train": [
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10001.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10002.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10003.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10004.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10005.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10006.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10007.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10008.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10009.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10010.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10011.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10012.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10013.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10014.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10015.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10016.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10017.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10018.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10019.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10020.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10021.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10022.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10023.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10024.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10025.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10026.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10027.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10028.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10029.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10030.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10031.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10032.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10033.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10034.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10035.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10036.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10037.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10038.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10039.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10040.pgm"
+    ],
+    "validation": [
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10041.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10042.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10043.pgm",
+      "maps/dqn_rooms_train_v1/dqn_rooms_train_v1_seed_10044.pgm"
+    ]
+  },
+  "maps": [
+    {
+      "name": "dqn_rooms_train_v1_seed_10001",
+      "file": "dqn_rooms_train_v1_seed_10001.pgm",
+      "sha256": "00c9bc9497b0cf3d366c96f764cc720a7c2538bf865c5a2ff4c27005d4ec81fc",
+      "split": "train",
+      "seed": 10001,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 217.08,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2933,
+        "geodesic_diameter_m": 35.1,
+        "free_height_m": 16.0,
+        "free_width_m": 14.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "217 m\u00b2",
+        "benchmark loads it": "spawns [[113, 100], [42, 195]], 3 Cost steps, coverage 17.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10002",
+      "file": "dqn_rooms_train_v1_seed_10002.pgm",
+      "sha256": "09625838da044d12c1a77be9fdfc277ee9c8c73cb132bf9b69634f1ae67e1a4e",
+      "split": "train",
+      "seed": 10002,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 236.98,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.02,
+        "narrow_share": 0.2615,
+        "geodesic_diameter_m": 48.2,
+        "free_height_m": 16.2,
+        "free_width_m": 15.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "237 m\u00b2",
+        "benchmark loads it": "spawns [[114, 195], [78, 105]], 3 Cost steps, coverage 26.6%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10003",
+      "file": "dqn_rooms_train_v1_seed_10003.pgm",
+      "sha256": "79423cc77e80b5372c000ed042b7bccbdbb88059a27c5163fa6f3ab4f4db32bc",
+      "split": "train",
+      "seed": 10003,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 279.26,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 0.12,
+        "narrow_share": 0.2468,
+        "geodesic_diameter_m": 44.1,
+        "free_height_m": 19.3,
+        "free_width_m": 15.0,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "279 m\u00b2",
+        "benchmark loads it": "spawns [[66, 174], [22, 62]], 3 Cost steps, coverage 17.6%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10004",
+      "file": "dqn_rooms_train_v1_seed_10004.pgm",
+      "sha256": "938c0a6517253e1b1acf5ede0ec118b1e864b692d5e252633290410d0a0b0722",
+      "split": "train",
+      "seed": 10004,
+      "rooms": 8,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 286.44,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 1.46,
+        "narrow_share": 0.2299,
+        "geodesic_diameter_m": 36.9,
+        "free_height_m": 17.6,
+        "free_width_m": 16.8,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "286 m\u00b2",
+        "benchmark loads it": "spawns [[147, 127], [123, 68]], 3 Cost steps, coverage 22.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10005",
+      "file": "dqn_rooms_train_v1_seed_10005.pgm",
+      "sha256": "b9a9f731729397c6cbcc9ee0e559beb33dc770167a1fc69916e40f66838da69e",
+      "split": "train",
+      "seed": 10005,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 349.02,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2433,
+        "geodesic_diameter_m": 59.6,
+        "free_height_m": 18.9,
+        "free_width_m": 19.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "349 m\u00b2",
+        "benchmark loads it": "spawns [[226, 220], [198, 167]], 3 Cost steps, coverage 13.7%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10006",
+      "file": "dqn_rooms_train_v1_seed_10006.pgm",
+      "sha256": "24cdb411196e9d856eb0e1737b1bed03f329a1f4216f44eee6ab3c85b0ab7081",
+      "split": "train",
+      "seed": 10006,
+      "rooms": 6,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 209.27,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.06,
+        "narrow_share": 0.2355,
+        "geodesic_diameter_m": 32.4,
+        "free_height_m": 15.3,
+        "free_width_m": 14.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "209 m\u00b2",
+        "benchmark loads it": "spawns [[88, 159], [44, 63]], 3 Cost steps, coverage 20.0%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10007",
+      "file": "dqn_rooms_train_v1_seed_10007.pgm",
+      "sha256": "ef014e8ef379ca7d365d8ca98d61f799db8a574d3c255ec2070e4d89a0cc7054",
+      "split": "train",
+      "seed": 10007,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 274.96,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 0.3,
+        "narrow_share": 0.2678,
+        "geodesic_diameter_m": 39.3,
+        "free_height_m": 15.4,
+        "free_width_m": 18.6,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "275 m\u00b2",
+        "benchmark loads it": "spawns [[85, 197], [179, 33]], 3 Cost steps, coverage 19.0%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10008",
+      "file": "dqn_rooms_train_v1_seed_10008.pgm",
+      "sha256": "a56b5d22842852784407c1063328dfdea46c55104b37f9ce82c99101b340bb73",
+      "split": "train",
+      "seed": 10008,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 234.45,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 1.6,
+        "narrow_share": 0.3009,
+        "geodesic_diameter_m": 31.2,
+        "free_height_m": 14.7,
+        "free_width_m": 16.7,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "234 m\u00b2",
+        "benchmark loads it": "spawns [[107, 66], [172, 177]], 3 Cost steps, coverage 14.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10009",
+      "file": "dqn_rooms_train_v1_seed_10009.pgm",
+      "sha256": "993e2b728d5a1fa37d4b920ffdee5dfdaa383337de1c30a363cd234ba93e8267",
+      "split": "train",
+      "seed": 10009,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 227.9,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2915,
+        "geodesic_diameter_m": 37.1,
+        "free_height_m": 15.8,
+        "free_width_m": 15.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "228 m\u00b2",
+        "benchmark loads it": "spawns [[115, 86], [90, 117]], 3 Cost steps, coverage 12.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10010",
+      "file": "dqn_rooms_train_v1_seed_10010.pgm",
+      "sha256": "cd754b06833b1c84328155b1ab319612303f60a741151629f4de8454cfee0e02",
+      "split": "train",
+      "seed": 10010,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 301.84,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 2.12,
+        "narrow_share": 0.2199,
+        "geodesic_diameter_m": 35.1,
+        "free_height_m": 17.3,
+        "free_width_m": 18.0,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "302 m\u00b2",
+        "benchmark loads it": "spawns [[140, 164], [162, 53]], 3 Cost steps, coverage 25.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10011",
+      "file": "dqn_rooms_train_v1_seed_10011.pgm",
+      "sha256": "f872eb74655ea6e554c4bf62c5b2fff8b2b1f6382e990f5a728589dafd0c9da3",
+      "split": "train",
+      "seed": 10011,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 246.15,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 1.72,
+        "narrow_share": 0.2392,
+        "geodesic_diameter_m": 37.2,
+        "free_height_m": 14.7,
+        "free_width_m": 17.3,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "246 m\u00b2",
+        "benchmark loads it": "spawns [[81, 126], [161, 83]], 3 Cost steps, coverage 35.3%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10012",
+      "file": "dqn_rooms_train_v1_seed_10012.pgm",
+      "sha256": "459f161d981d0f2c9f6194d8ee65bfba4095aec55473ab8a6c239db8c2b98b5d",
+      "split": "train",
+      "seed": 10012,
+      "rooms": 6,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 263.96,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 2.38,
+        "narrow_share": 0.2049,
+        "geodesic_diameter_m": 32.7,
+        "free_height_m": 16.7,
+        "free_width_m": 16.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "264 m\u00b2",
+        "benchmark loads it": "spawns [[116, 170], [102, 39]], 3 Cost steps, coverage 27.5%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10013",
+      "file": "dqn_rooms_train_v1_seed_10013.pgm",
+      "sha256": "4b453071b0bac01053bf9255117d84074d5fd16a7023857274c85e30afdd2206",
+      "split": "train",
+      "seed": 10013,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 259.18,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.271,
+        "geodesic_diameter_m": 32.7,
+        "free_height_m": 16.0,
+        "free_width_m": 16.9,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "259 m\u00b2",
+        "benchmark loads it": "spawns [[98, 211], [126, 198]], 3 Cost steps, coverage 15.9%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10014",
+      "file": "dqn_rooms_train_v1_seed_10014.pgm",
+      "sha256": "6ee982b38c4212c533806718554c00071fac8c4348eee2bbce346372e46bf3b5",
+      "split": "train",
+      "seed": 10014,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 238.82,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 1.24,
+        "narrow_share": 0.2524,
+        "geodesic_diameter_m": 43.3,
+        "free_height_m": 16.4,
+        "free_width_m": 15.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "239 m\u00b2",
+        "benchmark loads it": "spawns [[151, 204], [104, 162]], 3 Cost steps, coverage 21.2%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10015",
+      "file": "dqn_rooms_train_v1_seed_10015.pgm",
+      "sha256": "122255911c79985773e51b161a27de2ca40ed9be36f43cefe94681d839ad9838",
+      "split": "train",
+      "seed": 10015,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 266.96,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.7,
+        "narrow_share": 0.2564,
+        "geodesic_diameter_m": 47.7,
+        "free_height_m": 14.6,
+        "free_width_m": 19.0,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "267 m\u00b2",
+        "benchmark loads it": "spawns [[57, 191], [73, 212]], 3 Cost steps, coverage 15.9%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10016",
+      "file": "dqn_rooms_train_v1_seed_10016.pgm",
+      "sha256": "eb47b4fb857f6cb65092e166c5099efd7d3589a8c65351fa6e805477a9f4abf0",
+      "split": "train",
+      "seed": 10016,
+      "rooms": 8,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 256.17,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 1.66,
+        "narrow_share": 0.2533,
+        "geodesic_diameter_m": 33.6,
+        "free_height_m": 16.7,
+        "free_width_m": 15.9,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "256 m\u00b2",
+        "benchmark loads it": "spawns [[121, 135], [95, 199]], 3 Cost steps, coverage 24.5%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10017",
+      "file": "dqn_rooms_train_v1_seed_10017.pgm",
+      "sha256": "ca296f7aec3d964a4b88b21d7ea036a9afe73e06da5f47dce58bfe8e6af3b3cd",
+      "split": "train",
+      "seed": 10017,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 298.14,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2233,
+        "geodesic_diameter_m": 47.5,
+        "free_height_m": 17.7,
+        "free_width_m": 17.4,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "298 m\u00b2",
+        "benchmark loads it": "spawns [[166, 188], [157, 49]], 3 Cost steps, coverage 13.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10018",
+      "file": "dqn_rooms_train_v1_seed_10018.pgm",
+      "sha256": "a042e95c349f979c4986bab272a5e8bb02daa12828752625cfbb42d49f5a69b8",
+      "split": "train",
+      "seed": 10018,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 317.04,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.04,
+        "narrow_share": 0.2333,
+        "geodesic_diameter_m": 62.0,
+        "free_height_m": 17.1,
+        "free_width_m": 19.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "317 m\u00b2",
+        "benchmark loads it": "spawns [[127, 105], [183, 209]], 3 Cost steps, coverage 20.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10019",
+      "file": "dqn_rooms_train_v1_seed_10019.pgm",
+      "sha256": "a948bd6427abe1d3a00850044a52638985fa754940373baafc0cc309ef1c26b9",
+      "split": "train",
+      "seed": 10019,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 269.38,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 0.64,
+        "narrow_share": 0.2671,
+        "geodesic_diameter_m": 47.0,
+        "free_height_m": 16.9,
+        "free_width_m": 16.6,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "269 m\u00b2",
+        "benchmark loads it": "spawns [[128, 151], [117, 64]], 3 Cost steps, coverage 20.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10020",
+      "file": "dqn_rooms_train_v1_seed_10020.pgm",
+      "sha256": "5420fe3bd97b05ba0ba08f31e25dcde10978bd3b3bd7467fc236e659522a3409",
+      "split": "train",
+      "seed": 10020,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 257.46,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 1.16,
+        "narrow_share": 0.2466,
+        "geodesic_diameter_m": 44.6,
+        "free_height_m": 18.5,
+        "free_width_m": 14.4,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "257 m\u00b2",
+        "benchmark loads it": "spawns [[199, 128], [46, 127]], 3 Cost steps, coverage 22.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10021",
+      "file": "dqn_rooms_train_v1_seed_10021.pgm",
+      "sha256": "f9413578e423c226cbd89a9a98d3915d0ca4d31d41824139e4b7ca27ae1abe48",
+      "split": "train",
+      "seed": 10021,
+      "rooms": 8,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 283.64,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2404,
+        "geodesic_diameter_m": 45.3,
+        "free_height_m": 17.4,
+        "free_width_m": 16.9,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "284 m\u00b2",
+        "benchmark loads it": "spawns [[145, 50], [129, 60]], 3 Cost steps, coverage 19.2%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10022",
+      "file": "dqn_rooms_train_v1_seed_10022.pgm",
+      "sha256": "f325464e8bdcbcc396fe577dd152b9eec3f364e012bd7ac3d6cfab45fca998cb",
+      "split": "train",
+      "seed": 10022,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 341.8,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.04,
+        "narrow_share": 0.2218,
+        "geodesic_diameter_m": 39.7,
+        "free_height_m": 18.4,
+        "free_width_m": 19.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "342 m\u00b2",
+        "benchmark loads it": "spawns [[196, 166], [147, 40]], 3 Cost steps, coverage 20.5%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10023",
+      "file": "dqn_rooms_train_v1_seed_10023.pgm",
+      "sha256": "438de5099b36eb2dc53bdebc2612c1db4e9d55a73587e7a405f75913c95284b2",
+      "split": "train",
+      "seed": 10023,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 326.38,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.22,
+        "narrow_share": 0.2563,
+        "geodesic_diameter_m": 53.9,
+        "free_height_m": 17.8,
+        "free_width_m": 19.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "326 m\u00b2",
+        "benchmark loads it": "spawns [[138, 55], [176, 196]], 3 Cost steps, coverage 21.6%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10024",
+      "file": "dqn_rooms_train_v1_seed_10024.pgm",
+      "sha256": "a8f1384db0130d07e52a75bc6eacfc281cd0ac13916426b2e6e0533dddda1f23",
+      "split": "train",
+      "seed": 10024,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 264.07,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 1.58,
+        "narrow_share": 0.2253,
+        "geodesic_diameter_m": 33.0,
+        "free_height_m": 14.7,
+        "free_width_m": 18.5,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "264 m\u00b2",
+        "benchmark loads it": "spawns [[49, 92], [158, 143]], 3 Cost steps, coverage 23.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10025",
+      "file": "dqn_rooms_train_v1_seed_10025.pgm",
+      "sha256": "e580fef0e0c0353e228652a8802f4a4712cab039b4985893e033f957a1bf26e1",
+      "split": "train",
+      "seed": 10025,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 226.04,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.3012,
+        "geodesic_diameter_m": 44.7,
+        "free_height_m": 16.7,
+        "free_width_m": 14.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "226 m\u00b2",
+        "benchmark loads it": "spawns [[144, 100], [48, 210]], 3 Cost steps, coverage 22.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10026",
+      "file": "dqn_rooms_train_v1_seed_10026.pgm",
+      "sha256": "a3da269e0a904af6378d06977c968e3d5864273578678e8858094a0aa96312b6",
+      "split": "train",
+      "seed": 10026,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 252.5,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.04,
+        "narrow_share": 0.2368,
+        "geodesic_diameter_m": 45.8,
+        "free_height_m": 17.4,
+        "free_width_m": 15.0,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "252 m\u00b2",
+        "benchmark loads it": "spawns [[171, 220], [89, 96]], 3 Cost steps, coverage 23.9%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10027",
+      "file": "dqn_rooms_train_v1_seed_10027.pgm",
+      "sha256": "8ffd17cbb198f75192bc0410e773d32e53eadc1e67199e58d8666cc44884f9eb",
+      "split": "train",
+      "seed": 10027,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 261.19,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.18,
+        "narrow_share": 0.2862,
+        "geodesic_diameter_m": 51.0,
+        "free_height_m": 15.1,
+        "free_width_m": 18.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "261 m\u00b2",
+        "benchmark loads it": "spawns [[101, 127], [189, 97]], 3 Cost steps, coverage 21.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10028",
+      "file": "dqn_rooms_train_v1_seed_10028.pgm",
+      "sha256": "d3e73eb92c62dd7e279f758f53ec2dddc8f62d85d629584f9eebf388c1188d89",
+      "split": "train",
+      "seed": 10028,
+      "rooms": 6,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 224.7,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 3.54,
+        "narrow_share": 0.2211,
+        "geodesic_diameter_m": 30.2,
+        "free_height_m": 15.8,
+        "free_width_m": 14.6,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "225 m\u00b2",
+        "benchmark loads it": "spawns [[109, 79], [63, 109]], 3 Cost steps, coverage 21.6%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10029",
+      "file": "dqn_rooms_train_v1_seed_10029.pgm",
+      "sha256": "4ea22588135f4fd438879e9d45f183b84ec9debfc8e2b003f8da478471aa5860",
+      "split": "train",
+      "seed": 10029,
+      "rooms": 8,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 236.19,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2661,
+        "geodesic_diameter_m": 41.2,
+        "free_height_m": 14.9,
+        "free_width_m": 16.5,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "236 m\u00b2",
+        "benchmark loads it": "spawns [[64, 57], [115, 192]], 3 Cost steps, coverage 24.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10030",
+      "file": "dqn_rooms_train_v1_seed_10030.pgm",
+      "sha256": "ee6af28e920f32b5cb3748408c7316f62b95c2bff2a09d243cf71e45e8350b59",
+      "split": "train",
+      "seed": 10030,
+      "rooms": 6,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 325.42,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.46,
+        "narrow_share": 0.1782,
+        "geodesic_diameter_m": 39.4,
+        "free_height_m": 17.6,
+        "free_width_m": 18.9,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "325 m\u00b2",
+        "benchmark loads it": "spawns [[145, 202], [181, 206]], 3 Cost steps, coverage 19.2%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10031",
+      "file": "dqn_rooms_train_v1_seed_10031.pgm",
+      "sha256": "a83aee3f051ebb2315aad2e27fb6ef94d80f05cb74e6310119bdef9987d0aade",
+      "split": "train",
+      "seed": 10031,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 218.44,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 3.84,
+        "narrow_share": 0.3031,
+        "geodesic_diameter_m": 33.3,
+        "free_height_m": 16.0,
+        "free_width_m": 14.3,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "218 m\u00b2",
+        "benchmark loads it": "spawns [[137, 144], [73, 61]], 3 Cost steps, coverage 27.9%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10032",
+      "file": "dqn_rooms_train_v1_seed_10032.pgm",
+      "sha256": "739310bff6e4caff10de81865a528e91e4b95d51a1c9ab4bcc4996dca08273c5",
+      "split": "train",
+      "seed": 10032,
+      "rooms": 6,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 239.64,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 1.52,
+        "narrow_share": 0.2085,
+        "geodesic_diameter_m": 31.4,
+        "free_height_m": 13.8,
+        "free_width_m": 17.8,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "240 m\u00b2",
+        "benchmark loads it": "spawns [[73, 186], [193, 96]], 3 Cost steps, coverage 21.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10033",
+      "file": "dqn_rooms_train_v1_seed_10033.pgm",
+      "sha256": "247ea617af8c1c30395e8fa4adcf85b03f0c4b907ed53ed1696ca6d997e1a39c",
+      "split": "train",
+      "seed": 10033,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 251.04,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2894,
+        "geodesic_diameter_m": 45.5,
+        "free_height_m": 17.3,
+        "free_width_m": 15.2,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "251 m\u00b2",
+        "benchmark loads it": "spawns [[160, 79], [84, 129]], 3 Cost steps, coverage 18.9%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10034",
+      "file": "dqn_rooms_train_v1_seed_10034.pgm",
+      "sha256": "f915eb1dd9fda1fb160bf277c4f409538dd004e21e1851cf3a5e24a08c074692",
+      "split": "train",
+      "seed": 10034,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 274.32,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.02,
+        "narrow_share": 0.2871,
+        "geodesic_diameter_m": 41.6,
+        "free_height_m": 17.0,
+        "free_width_m": 16.9,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "274 m\u00b2",
+        "benchmark loads it": "spawns [[157, 222], [156, 71]], 3 Cost steps, coverage 15.7%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10035",
+      "file": "dqn_rooms_train_v1_seed_10035.pgm",
+      "sha256": "56b1f9b96fda13551b7f2e1f8e5c748c5bbed10d605a04742860912e230b95b0",
+      "split": "train",
+      "seed": 10035,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 307.59,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 0.1,
+        "narrow_share": 0.2532,
+        "geodesic_diameter_m": 44.8,
+        "free_height_m": 18.7,
+        "free_width_m": 17.1,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "308 m\u00b2",
+        "benchmark loads it": "spawns [[194, 144], [143, 66]], 3 Cost steps, coverage 23.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10036",
+      "file": "dqn_rooms_train_v1_seed_10036.pgm",
+      "sha256": "eb9a6efb1559345f898448af37dbe3c3b3e1720da30ebfcffbb185adf166de13",
+      "split": "train",
+      "seed": 10036,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 238.82,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 0.3,
+        "narrow_share": 0.2626,
+        "geodesic_diameter_m": 36.3,
+        "free_height_m": 15.8,
+        "free_width_m": 15.7,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "239 m\u00b2",
+        "benchmark loads it": "spawns [[124, 113], [119, 125]], 3 Cost steps, coverage 13.0%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10037",
+      "file": "dqn_rooms_train_v1_seed_10037.pgm",
+      "sha256": "00ceeb4a8b3dbffc18fa98e57fabd94b3a2f0ab3af62a1ebd7858f2676055bc4",
+      "split": "train",
+      "seed": 10037,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 205.68,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2548,
+        "geodesic_diameter_m": 46.3,
+        "free_height_m": 14.6,
+        "free_width_m": 14.6,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "206 m\u00b2",
+        "benchmark loads it": "spawns [[75, 169], [76, 47]], 3 Cost steps, coverage 24.5%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10038",
+      "file": "dqn_rooms_train_v1_seed_10038.pgm",
+      "sha256": "cc7da14fd14934b44fc43b723d3194a0affd1d9344c9bd4bebe1827f6dc0c353",
+      "split": "train",
+      "seed": 10038,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 211.93,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.14,
+        "narrow_share": 0.295,
+        "geodesic_diameter_m": 36.9,
+        "free_height_m": 14.3,
+        "free_width_m": 15.5,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "212 m\u00b2",
+        "benchmark loads it": "spawns [[83, 85], [125, 120]], 3 Cost steps, coverage 26.5%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10039",
+      "file": "dqn_rooms_train_v1_seed_10039.pgm",
+      "sha256": "8b967bd732b73707e1af7340081c693bc585035b124e9bb1d52abd0471934821",
+      "split": "train",
+      "seed": 10039,
+      "rooms": 10,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 214.88,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 1.94,
+        "narrow_share": 0.272,
+        "geodesic_diameter_m": 34.9,
+        "free_height_m": 15.3,
+        "free_width_m": 14.6,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "215 m\u00b2",
+        "benchmark loads it": "spawns [[105, 97], [80, 161]], 3 Cost steps, coverage 32.4%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10040",
+      "file": "dqn_rooms_train_v1_seed_10040.pgm",
+      "sha256": "43d6137b1b135a6de532d7219afd744d590115cd53e497038f416d261c65ba83",
+      "split": "train",
+      "seed": 10040,
+      "rooms": 5,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 256.15,
+        "free_components": 1,
+        "loops": 3,
+        "largest_island_m2": 0.88,
+        "narrow_share": 0.1941,
+        "geodesic_diameter_m": 33.2,
+        "free_height_m": 18.3,
+        "free_width_m": 14.3,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "256 m\u00b2",
+        "benchmark loads it": "spawns [[198, 126], [51, 152]], 3 Cost steps, coverage 24.2%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10041",
+      "file": "dqn_rooms_train_v1_seed_10041.pgm",
+      "sha256": "9b6dcd143923a1daad7d7b45e4d6dd6cc732bd545aea636106003228d7f9fffe",
+      "split": "validation",
+      "seed": 10041,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 0,
+      "extra_doors_added": 0,
+      "tags": {
+        "free_area_m2": 246.82,
+        "free_components": 1,
+        "loops": 0,
+        "largest_island_m2": 0.0,
+        "narrow_share": 0.2739,
+        "geodesic_diameter_m": 37.9,
+        "free_height_m": 16.3,
+        "free_width_m": 15.8,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "247 m\u00b2",
+        "benchmark loads it": "spawns [[145, 188], [127, 163]], 3 Cost steps, coverage 25.1%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10042",
+      "file": "dqn_rooms_train_v1_seed_10042.pgm",
+      "sha256": "1ce4bb4126915b0b144e7da674be88b1d66a34bfa2a55274278f7893c4808f4a",
+      "split": "validation",
+      "seed": 10042,
+      "rooms": 11,
+      "courtyard": false,
+      "extra_doors_requested": 1,
+      "extra_doors_added": 1,
+      "tags": {
+        "free_area_m2": 273.92,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.1,
+        "narrow_share": 0.2829,
+        "geodesic_diameter_m": 41.0,
+        "free_height_m": 16.1,
+        "free_width_m": 17.8,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "274 m\u00b2",
+        "benchmark loads it": "spawns [[113, 199], [168, 88]], 3 Cost steps, coverage 24.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10043",
+      "file": "dqn_rooms_train_v1_seed_10043.pgm",
+      "sha256": "aa0c97645666960a9f861e4e8c0254a41c4f117eeba25dc5242a2087b2893fc7",
+      "split": "validation",
+      "seed": 10043,
+      "rooms": 9,
+      "courtyard": false,
+      "extra_doors_requested": 2,
+      "extra_doors_added": 2,
+      "tags": {
+        "free_area_m2": 216.48,
+        "free_components": 1,
+        "loops": 1,
+        "largest_island_m2": 0.76,
+        "narrow_share": 0.2852,
+        "geodesic_diameter_m": 34.0,
+        "free_height_m": 14.3,
+        "free_width_m": 15.8,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "216 m\u00b2",
+        "benchmark loads it": "spawns [[63, 198], [116, 48]], 3 Cost steps, coverage 17.8%"
+      }
+    },
+    {
+      "name": "dqn_rooms_train_v1_seed_10044",
+      "file": "dqn_rooms_train_v1_seed_10044.pgm",
+      "sha256": "3b401865e40fdccd451777a39e798911d42ec00de36a0f2d274647e7fd67e7f7",
+      "split": "validation",
+      "seed": 10044,
+      "rooms": 7,
+      "courtyard": false,
+      "extra_doors_requested": 3,
+      "extra_doors_added": 3,
+      "tags": {
+        "free_area_m2": 232.62,
+        "free_components": 1,
+        "loops": 2,
+        "largest_island_m2": 4.1,
+        "narrow_share": 0.2363,
+        "geodesic_diameter_m": 30.8,
+        "free_height_m": 15.0,
+        "free_width_m": 16.0,
+        "extent": "full"
+      },
+      "checks": {
+        "format": "(250, 250) uint8",
+        "enclosed": "0 free cells touch outside",
+        "connected": "1 free region(s)",
+        "passages >= 0.9 m": "1 region(s) after removing narrow gaps",
+        "free area": "233 m\u00b2",
+        "benchmark loads it": "spawns [[92, 99], [125, 33]], 3 Cost steps, coverage 20.7%"
+      }
+    }
+  ]
+}
