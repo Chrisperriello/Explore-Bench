@@ -1,0 +1,472 @@
+                                          Explore-Bench: Data Sets, Metrics and Evaluations for Frontier-based
+                                            and Deep-reinforcement-learning-based Autonomous Exploration
+                                          Yuanfan Xu, Jincheng Yu, Jiahao Tang, Jiantao Qiu, Jian Wang, Yuan Shen, Yu Wang and Huazhong Yang
+
+
+                                             Abstract— Autonomous exploration and mapping of un-                    being unavailable. Moreover, some specific scenarios may be
+                                         known terrains employing single or multiple robots is an                   explicitly chosen in favor of their proposed approach. Hence,
+                                         essential task in mobile robotics and has therefore been widely            the lack of unified data sets discourages the evaluation from
+                                         investigated. Nevertheless, given the lack of unified data sets,
+                                         metrics, and platforms to evaluate the exploration approaches,             being reproducible and objective. Adding to the unavailable
+                                                                                                                    public data sets, there is also a lack of a complete and
+
+
+
+
+arXiv:2202.11931v1 [cs.RO] 24 Feb 2022
+                                         we develop an autonomous robot exploration benchmark en-
+                                         titled Explore-Bench. The benchmark involves various explo-                principled evaluation system appropriate for mobile robot
+                                         ration scenarios and presents two types of quantitative metrics            exploration approaches. Currently, the performance metric
+                                         to evaluate exploration efficiency and multi-robot cooperation.            quantifying the exploration results is usually limited to the
+                                         Explore-Bench is extremely useful as, recently, deep rein-
+                                         forcement learning (DRL) has been widely used for robot                    exploration cost or efficiency, as there is no metric to evaluate
+                                         exploration tasks and achieved promising results. However,                 the multi-robot cooperation and task allocation, which are
+                                         training DRL-based approaches requires large data sets, and                essential in multi-robot exploration scenarios.
+                                         additionally, current benchmarks rely on realistic simulators                 Deep reinforcement learning (DRL) approaches have been
+                                         with a slow simulation speed, which is not appropriate for                 proposed to address the exploration tasks, outperforming
+                                         training exploration strategies. Hence, to support efficient DRL
+                                         training and comprehensive evaluation, the suggested Explore-              traditional approaches in several scenarios [9]–[11]. How-
+                                         Bench designs a 3-level platform with a unified data flow and              ever, DRL-based methods require iterative interactions with
+                                         12× speed-up that includes a grid-based simulator for fast                 the environment to obtain training data. Current robotics
+                                         evaluation and efficient training, a realistic Gazebo simulator,           benchmarks utilize realistic-but-slow simulation platforms
+                                         and a remotely accessible robot testbed for high-accuracy tests            such as Gazebo [12], and Player/Stage [13], which are
+                                         in physical environments. The practicality of the proposed
+                                         benchmark is highlighted with the application of one DRL-                  incapable of providing sufficient training data for DRL in a
+                                         based and three frontier-based exploration approaches. Fur-                reasonable time frame. Both simulators consume enormous
+                                         thermore, we analyze the performance differences and provide               computing resources, as first they render the sensor data and
+                                         some insights about the selection and design of exploration                then build the corresponding map.
+                                         methods. Our benchmark is available at https://github.                        Given that DRL algorithms exclude the specific method
+                                         com/efc-robot/Explore-Bench.
+                                                                                                                    of location and mapping, we design a grid-based simulator
+                                                               I. I NTRODUCTION                                     that directly provides the localization and mapping results for
+                                            Autonomous exploration of unknown environments aiming                   DRL-based exploration achieving 12× speed-up compared to
+                                         to acquire information and to build a map is a fundamental                 Gazebo. Moreover, DRL-based exploration strategies require
+                                         task for mobile robotic systems that has been widely in-                   diverse training data. Opposing to Gazebo, which provides
+                                         vestigated in a single-robot or multi-robot setup. Traditional             dozens of scenarios manually, the proposed grid-based sim-
+                                         exploration methods are based on frontiers that separate the               ulator can automatically generate thousands of scenarios.
+                                         free from the unknown regions [1]–[4]. The main difference                    In addition to the fast grid-based simulator, the realistic
+                                         among these strategies considers selecting the frontiers to                simulators (such as Gazebo) and the real world deployment
+                                         be visited next, with the majority of these techniques being               are mandatory for comprehensive evaluation. Therefore, we
+                                         greedy or heuristic, e.g., cost-based [5], [6], sample-based               design a 3-level platform including a fast grid-based sim-
+                                         [7], and potential field-based exploration [8].                            ulator, Gazebo, and a real-world testbed. To guarantee the
+                                            While mobile robot exploration approaches have been                     consistency of the evaluation results and reduce the difficulty
+                                         widely investigated, there is still a lack of a unified bench-             of deployment on different levels, we employ a unified data
+                                         mark for performance evaluation. The researchers typically                 flow and interface. Overall, we propose an autonomous ex-
+                                         challenge their newly proposed exploration strategy against                ploration benchmark called Explore-Bench, providing unified
+                                         other approaches through custom-designed simulation or                     data sets, evaluation metrics and fast-to-deploy platform.
+                                         experimental scenarios, with the relevant data sets usually                We further evaluate the traditional and DRL-based methods
+                                                                                                                    on our 3-level benchmark, verify the metrics’ effectiveness
+                                            This work was supported by National Natural Science Foundation of       and practicality, and provide some insights regarding the
+                                         China (No. U19B2019, M-0248), Tsinghua-Meituan Joint Institute for
+                                         Digital Life, Tsinghua EE Independent Research Project, Beijing National   selection and design of exploration strategies.
+                                         Research Center for Information Science and Technology (BNRist), and          The contributions of this paper are summarized as follows:
+                                         Beijing Innovation Center for Future Chips.                                   1) Data Sets: We design various open-source exploration
+                                            All authors are with Department of Electronic Engineering, Ts-
+                                         inghua University, Beijing, China. xuyf20@mails.tsinghua.edu.              scenarios to improve the comprehensiveness and objectivity
+                                         cn, {yu-jc,yu-wang}@tsinghua.edu.cn                                        of the evaluation system. Opposing to current benchmarks
+that involve several fixed simulation scenes, we define the
+critical elements of common exploration scenarios, i.e., loop,
+narrow corridor, corner, and multiple rooms, and combine
+them to form rich data sets.
+   2) Metrics: We propose two types of metrics to evaluate
+                                                                           (a)                    (b)                    (c)
+the exploration strategies’ performance from various aspects.
+Specifically, efficiency metrics, as a form of quantitative
+metrics, utilize the total exploration time and the intermediate
+time when robots cover most unknown regions. Collabora-
+tion metrics include the standard deviation of the independent
+exploration areas and the ratio of the overlapping exploration             (d)                    (e)                    (f)
+area by multiple robots.
+   3) Platform: We assist researchers to efficiently develop       Fig. 1: Screenshots of typical simulation scenarios in Gazebo
+and evaluate their DRL-based exploration algorithms by             (a) loop: square loop, (b) narrow corridor, (c) corner: clutter
+                                                                   environment with many corners, (d) multiple rooms, (e) square loop
+designing a fast grid-based simulator with 12× speed-up            with four narrow corridors, (f) four rooms with many corners.
+compared to realistic simulators. Combined with Gazebo and
+the real remotely accessible testbed, our benchmark forms a        Yan et al. [21] present a collection of metrics to objectively
+3-level platform.                                                  compare different algorithms that can be applied to collabo-
+   4) Evaluations: We highlight the effectiveness of the pro-      rative multi-robot exploration. However, none of these works
+posed benchmark on four representative exploration meth-           provide public data sets to evaluate exploration approaches
+ods: cost-based frontier exploration [14], sample-based RRT-       nor principled metrics to evaluate each method’s explo-
+explore [7], potential field exploration SMMR-explore [8]          ration efficiency and multi-robot coordination capabilities.
+and DRL-based exploration [11], [15]. Each method is               Furthermore, the slow simulation speed of the experimental
+implemented in a single-robot setup and a multi-robot one.         platforms employed does not afford to develop and evaluate
+                                                                   DRL-based approaches.
+                    II. R ELATED W ORK
+                                                                                           III. DATA S ETS
+   Autonomous exploration of unknown environments has
+been widely investigated in mobile robotics. Traditional             Our data sets contain the following typical basic scenarios
+methods adopt frontier-based techniques, first proposed by         and their combinations.
+Yamauchi et al. [1]. Cost-based methods [5], [6], [16] always      A. Loop
+navigate robots towards the nearest frontier and can be
+                                                                      A loop often appears in indoor scenarios as an environ-
+easily extended to a multi-robot setup, where robots share
+                                                                   mental structure, with Fig. 1(a) presenting a simple 20 ×
+information but select the nearest frontier independently [4].
+                                                                   20m2 square loop. The shape of a loop can also be circular
+To enable efficient exploration, Umari et al. [7] propose
+                                                                   or other. Robots are more likely to revisit areas that have
+a sample-based exploration method that employs multiple
+                                                                   already been explored when the task involves a loop closure.
+Rapidly-exploring Random Trees (RRTs) to detect the fron-
+                                                                   This process is known as overlapping and is a significant
+tier. Yu et al. [8] design a potential field exploration method
+                                                                   source for exploration inefficiency. Therefore, the scenarios
+termed SMMR-Explore to eliminate the goal’s back-and-
+                                                                   involving loops are appropriate for evaluating the stability
+forth changes. Deep reinforcement learning (DRL) allows
+                                                                   and sustainability of an exploration approach.
+a robot to learn from its own experiences and to generate
+adaptive goals for unknown environments. Niroui et al. [9]         B. Narrow Corridor
+design an Asynchronous Advantage Actor-critic (A3C) [17]              Narrow corridors often appear as the junction of two re-
+network to output the goal frontier when the map, robot’s          gions. The corridor can be winding or straight, and the width
+location, and all possible frontiers are a priori known. Zhu       can also be changed. For example, the scenario illustrated
+et al. [10] also train an A3C policy, but the output is the next   in Fig. 1(b) has a 6m long narrow corridor connecting two
+visiting direction. Chaplot et al. [11] adopt a global policy      7×20m2 spaces. When robots come across a narrow corridor,
+and predict a long-term goal for the entire unknown area.          they must decide whether to enter it or to continue exploring
+   In the context of autonomous robotic exploration, the           the current space. It should be noted that a robot’s ability to
+literature offers several performance evaluations and bench-       pass through a corridor smoothly and quickly is essential for
+marking studies. For example, Amigoni et al. [18] experi-          autonomous exploration. This scenario is designed to chal-
+mentally assess the strengths and weaknesses of four single-       lenge the flexibility and safety of the exploration algorithm
+robot exploration strategies. Couceiro et al. [19] introduce       under evaluation.
+two performance metrics and conduct several simulation
+experiments to benchmark five multi-robot exploration and          C. Corner
+mapping algorithms. Faigl et al. [20] develop an evaluation           Although corners represent an environmental feature type
+methodology and provide a benchmark to compare frontier-           with limited information gain, they still must be explored
+based approaches in a well-defined evaluation environment.         for completeness. Fig. 1(c) presents a typical scenario that is
+cluttered with small corners. When a robot meets a corner, it          which for exploration tasks such as disaster relief and
+can make one of the following decisions. Either pursue the             target search are more important features than map
+short-term gain, i.e., not exploring the remaining unexplored          completeness.
+small corners and prioritize the exploration of large areas,         Exploiting these two metrics simultaneously reflects the
+or plan for the long term, i.e., visit every corner in time       strength and weakness of an exploration algorithm, as low
+to avoid backtracking, as these missing unexplored parts          exploration efficiency in the early stage to model all the
+might impose a high backtracking cost. This type of scenario      details produce a small Ttotal but large Ttopo , which does
+can comprehensively reflect the balance between exploration       not pose an optimum solution.
+completeness and efficiency and the trade-off between an
+exploration approach’s short and long-term gain.                  B. Collaboration Metrics
+                                                                     Our benchmark scheme supports multi-robot systems eval-
+D. Multiple Rooms
+                                                                  uation, and therefore we design the corresponding robot
+   Multiple rooms are common in indoor exploration tasks,         collaboration metrics to analyze the multi-robot exploration
+with a typical office-like environment considering five 6 ×       performance quantitatively. The rationality and fairness of
+6m2 rooms presented in Fig. 1(d). A specific scenario may         the multi-robot exploration region allocation are evaluated
+vary in the number, size, and distribution of the rooms. In       through the load balance metrics. A well-performing multi-
+this work, we design scenarios involving multiple rooms to        robot exploration approach should balance the areas explored
+evaluate the overall performance of an exploration method.        by different robots, enhancing the system’s efficiency and
+E. Combination                                                    robustness, and avoid uneven task distribution.
+                                                                     Let N robots explore and map an unknown environment,
+   The above basic scenarios are simple in structure and          with Si , 1 ≤ i ≤ N the area covered by the i-th robot
+evaluate specific key properties of the exploration algorithms.   when the exploration run ends. In this work, we evaluate the
+Nevertheless, we combine these and build more complex sce-        load balance of an exploration method utilizing the standard
+narios to evaluate the overall performance of the exploration     deviation σ of the independent exploration areas:
+approaches. Fig. 1(e)-(f) depict two combination examples:                                s
+a square loop with four narrow corridors and rooms with                                      PN             2
+                                                                                              i=1 (Si − S)
+many corners. It is worth noting that more combinations are                          σ=                                    (1)
+                                                                                                   N
+open-source on our website and welcome the contribution
+                                                                                              PN
+from the community to enrich the data sets.                                                          Si
+   Considering Gazebo and real environment scenarios, these                               S = i=1                          (2)
+                                                                                                 N
+must be created manually. Therefore, we design ten simula-
+                                                                     Collaborative multi-robot exploration approaches greatly
+tion scenarios for Gazebo and five for the real testbed. Our
+                                                                  enhance exploration efficiency. Thus we evaluate the col-
+benchmark also aims to provide rich data sets on the grid-
+                                                                  laboration effectiveness by calculating the ratio ro of the
+based simulator for efficient DRL training, and therefore we
+                                                                  overlapping area So explored by multiple robots:
+provide thousands of scenarios generated automatically on                                      PN
+the proposed fast simulator. The generation details of the                             So             Si − Stotal
+latter will be introduced in Section V.                                         ro =         = i=1                         (3)
+                                                                                      Stotal         Stotal
+                        IV. M ETRICS                              where Stotal is the total area of the terrain to be explored.
+A. Efficiency Metrics                                                                    V. P LATFORM
+   In current autonomous exploration studies, common per-            To deploy and evaluate various exploration methods on the
+formance evaluation metrics are the total time required for       proposed data sets and metrics, we develop a 3-level plat-
+exploration and the distance traveled per robot at the end        form involving a grid-based simulator (Level-0), a realistic
+of an exploration run. An exploration run terminates when         simulator Gazebo (Level-1), and a real robot testbed (Level-
+the target exploration percentage of the entire environment       2) as shown in Fig. 2(a). It is worth noting that the Level-0
+is completed, e.g., 99%.                                          simulator is especially designed for fast DRL training.
+   Typically, an autonomous exploration task is defined as
+a process where robots gradually explore unknown regions.         A. Data flow and interface
+Therefore, the robot’s behavior during exploration is equally        A complete autonomous exploration system follows the
+important to the final exploration results, reflecting the al-    unified data flow presented in Fig. 2(b). The robots initially
+gorithm’s performance from a new perspective. Hence, two          perceive their surroundings exploiting their onboard sensors,
+efficiency metrics are proposed as follows:                       localize themselves and build the corresponding map. In a
+   • The total time Ttotal when the exploration ratio is 99%.     multi-robot system setup, the individually built maps are
+   • The time Ttopo when the exploration ratio is 90%.            shared among all robots and merged into a single unified
+      In most scenarios, a 90% coverage indicates that the        map. Then the exploration algorithm exploits the merged
+      robots have acquired essential topological information,     map and robot pose as input and outputs the goal locations
+      including the overall terrain structure and connectivity,   to explore the environment further.
+     Grid-based Simulator                                                                                    Level-0
+                                                     Exploration Module
+     Data Sets     DRL                                                                                Level-0 gt_pose
+                                                      Algorithm           User
+                  Training                                                                           State List gt_map
+                  Evaluation                           Library           Defined                 gt_pose           Local Map
+                   Metrics                                                                             pose        Extraction
+                                           goal                       map          pose
+             Gazebo                                                                                    map
+     Data Sets                                               map
+                                                                    Location & Mapping                     Level-1 & 2
+                  Evaluation            Motion Module                                              Robot
+                   Metrics                                                Module
+                                                             pose                                    Onboard
+                                                                                                     LIDAR           Level-1/2
+                                                                                                               ①    environment
+       Real Environment                                                                          Laser Scan
+     Data Sets
+                  Evaluation                   velocity     Robot     sensor data                               ① Render Data
+                   Metrics                                                                           ②    ② Mapping ALG
+                                              command                  odometry                  map pose
+      (a) 3-level platform                    (b) Unified data flow and interface         (c) The perception part on different levels
+
+Fig. 2: (a) The overview of our proposed 3-level platform, including a grid-based simulator for fast DRL training, Gazebo and real
+environment for evalution. (b) The unified data flow and interface (adapted and concluded from previous work [7], [21]). Different
+exploration strategies take unified inputs and output the exploration goal. (c) The different perception parts. Level-0 utilizes a new
+approach to simplify the rendering, location and mapping and accelerates the simulation (gt is the abbreviation of ground truth).
+
+  Our benchmark scheme utilizes the Robot Operating Sys-             Algorithm (Fig. 2(c)). The former acquires sensor data from
+tem (ROS) [22] and its open-source or modified packages to           the environment and the latter converts the data into a map
+implement the unified data flow and interface for the Level-         and optimizes the robot pose. These two operations impose
+1 and Level-2 evaluation stages, containing the following            the highest processing burden during a single processing step.
+modules.                                                             Therefore, current exploration benchmarks do not consider
+  • Location Module: The ground truth pose originating               DRL-based methods. To speed up the robots’ perception
+     from the Gazebo parameters is employed for accu-                during simulation, we exploit the simplicity and control-
+     rate localization. Given that in real environments the          lability of our grid-based simulator and directly extract
+     ground-truth robot pose is unknown, we utilize the              the local ground-truth map to quickly provide the inputs
+     robot pose ekf [23] package to estimate its 3D pose.            for the exploration methods under evaluation. Concretely,
+  • Mapping Module: We adopt Cartographer [24] to per-               we first intercept the unobstructed perceptible area according
+     form a laser-based SLAM to build a 2-D occupancy                to the robot’s current location and sensor range and then use
+     grid map. Our platform also supports other laser-based          Bresenham’s line algorithm [28] to simulate the 2D LIDAR
+     mapping algorithms, such as gmapping [25]. In multi-            scanning and mapping process. In the multi-robot setup, as
+     robot scenarios, we modify the multirobot map merge             a grid map is stored as an array, map merging is achieved by
+     [26] package to merge the maps created from all robots          traversing the elements in the array and updating the status.
+     by exploiting their relative positions.                            Considering the remaining modules:
+  • Exploration Module: This module affords users to de-                Location Module: The grid-based simulator updates a list
+     sign their exploration algorithms and compare in our            with the robots’ states and poses.
+     provided algorithm library. Each exploration method                Motion Module: We provide a global planner utilizing the
+     utilizes a unified 2D-map and the robots’ locations as          A* algorithm that aims to find the optimal and collision-free
+     input and outputs a goal (coordinates of a position)            path. Then we calculate the robot’s approximate orientation
+     to navigate to. Hence, the proposed 3-level platform            and velocity at each grid cell along the path. Compared with
+     provides a unified interface for different exploration          Gazebo and the real robotics testbed, simulating the robot’s
+     methods and different levels.                                   actual continuous motion can be neglected in the grid-based
+  • Motion Module: We adopt the move base [27] package               simulator, i.e., the robot “teleports” between the grid cells
+     for the path planning and collision avoidance.                  accelerating the simulation.
+
+B. Fast grid-based simulator (Level-0)                               C. Diverse simulation scenarios generator
+   Level-1 and Level-2 are sufficient for evaluating traditional        Diverse training scenarios benefit obtaining a robust and
+exploration methods. However, the expensive data resulting           efficient DRL-based exploration policy. Unlike the scenarios
+from the slow simulation speed prohibits efficiently training        in Level-1/2 that are constructed manually, we present for
+and evaluating deep learning techniques. The perception part         Level-0 two methods to create data sets automatically:
+in the unified data flow consumes huge computing resources              1) Relying on the Gazebo’s simulation scenario blueprints.
+and limits the simulation speed, with the most computation-          Once designing a scenario in Gazebo is completed, we
+intensive operations being the Render Data and Mapping               employ the gazebo ros 2Dmap plugin [29] to generate a 2D
+        TABLE I: Speed comparison on different levels                   TABLE II: Consistency evaluation for different levels
+                     time (s)   CPU usage (%)   speed-up                       Ttopo (s)    Ttotal (s)     σ (m2 )      ro (%)
+           Level-0     1.43         100           36x                         cost field   cost field    cost field   cost field
+           Level-1      3.3         515            3x               Level-0   134    100   172     125   0.09 0.01    0.10 0.04
+           Level-2      10            -            1x               Level-1   145    101   201     131   0.08 0.04    0.32 0.16
+                                                                    Level-2   119     84   130     93    0.08 0.01    0.21 0.16
+occupancy map from the simulated world. The grid map from
+Level-1 can be directly added to the data sets of Level-0.        robot travels along a similar trajectory. Hence, the evalua-
+   2) A built-in tool for automatically generating scenarios.     tion results remain consistent, highlighting that simulation
+A simulation scenario in the Level-0 is essentially a ternary     acceleration through our grid-based simulator is effective.
+matrix (occupied, free and unknown cases). Setting the value
+                                                                  D. Evaluation
+of elements in the matrix affords dividing rooms, building
+narrow corridors and loops, and placing corners. According           We implement four typical autonomous exploration meth-
+to our combination of rules presented in Section III, we can      ods on our benchmark, with each technique implemented in a
+generate countless simulation scenarios with little effort.       single and a multi-robot (two robots) version. The challenged
+                                                                  methods are:
+              VI. E XPERIMENTS A ND R ESULTS                         1) Cost: This approach always selects the nearest frontier
+                                                                  during exploration [1]. For the multi-robot version, robots
+A. Setup
+                                                                  share perceptual information but select the nearest frontier
+   As already mentioned, we rely on Gazebo for the Level-         independently [4].
+1 simulator and implement the autonomous mapping and                 2) Sample: This method detects frontiers utilizing the
+exploration utilizing some modified ROS packages. The             rapidly-exploring randomized trees (RRT) [7]. In this work,
+simulation robot is a Turtlebot3 Burger [30] with a 360◦          we extend RRT to facilitate multi-robot scenarios by growing
+laser scanner, whose distance range is 7m. The Level-0 grid-      multiple trees independently.
+based simulator is implemented in Python and is accelerated          3) Potential Field: This approach builds the potential field
+through multiprocessing. All simulations and evaluations are      from the surroundings and selects the frontier with the largest
+performed on a Desktop PC with an Intel Core I7-7920              potential gradient [8]. Multi-robot cooperation is enabled by
+processor and an NVIDIA 1080Ti GPU. Considering the               introducing a new repulsive potential between the robots.
+Level-2 testbed, we employ a real Xtark robot [31] equipped          4) Deep Reinforcement Learning: This technique deploys a
+with a laser scanner, an IMU sensor, and a wheel odometer.        DRL-based policy to determine the global goal [11] and then
+                                                                  the nearest frontier to the global goal is selected. Training
+B. Comparison of inference speed
+                                                                  the policy for multiple robots requires exploiting the shared
+   Considering a single exploration task, we evaluate the sim-    information through the entire robotic network, including the
+ulation time and the CPU usage to illustrate the speed-up of      merged map and the robot’s relative pose. In this work, we
+the proposed platform, and demonstrate its appropriateness        only train the policy on the Level-0 simulator and evaluate
+for fast DRL training and evaluation.                             the performance on all levels.
+   Suppose the scenario where a robot explores a straight            Table III and Table IV enumerate the quantitative statistics
+corridor of 10m long. The maximum translational velocity          of the exploration approaches in Level-1 Gazebo for a single-
+is less than 1m/s [30], [31]. Hence, a real robot requires        robot and a multi-robot system, respectively. The data sets
+at least 10s to complete this task. Gazebo can achieve a          for evaluation are the six exploration scenarios depicted in
+high simulation speed-up, only accelerating the motion of         Fig. 1. For simplification, we use loop, corridor, corner,
+the robot. However, as processing laser scan and mapping          room, comb1 & 2 to represent them. The evaluation results
+consume lots of computing resources, the largest speed-           in Level-0 and Level-2 are not shown in our paper due to the
+up factor for Gazebo during exploration is 3× on our              consistency of our platform. Given that the robots’ start pose
+desktop, raising the CPU usage to 515% and requiring 3.3s         affects the exploration performance, especially in the multi-
+to complete the simulation. For the same task, our Level-0        robot system, we study two extreme cases: robots being far
+grid-based simulator requires 1.43s imposing a 100% CPU           away from each other and being close to each other. The
+usage and thus affords parallelizing five more environments       parameters of all modules except exploration module keep
+under the same computing resources. Hence, the training and       the same and researchers can refer to our website for details.
+evaluation efficiency increases by 12× compared to Gazebo            1) Comparison on Efficiency: The Ttopo and Ttotal met-
+and 36× to a real-world scenario as illustrated in Table I.       rics of Table III and Table IV reveal an exploration effi-
+                                                                  ciency ranking from high to low as follows: Potential field,
+C. Consistency of evaluation results                              sample, cost and DRL. The potential field method exploits
+   We also evaluate the consistency of the experimental           the global information and integrates the distance to the
+results obtained from our benchmark by deploying two              frontier and the potential information gain. The sample-based
+exploration approaches in the five rooms scenario illustrated     method does not utilize global information and the frontier
+in Fig. 1(d). Table II indicates that the order (field performs   detection only relies on random tree generation. Although
+better than cost) is preserved on different levels and the        the frontier selection depends on distance and information
+                              TABLE III: Performance evaluation of exploration approaches in single-robot scenarios.
+                                           cost                      sample                      field                         DRL
+                               Ttopo (s)      Ttotal (s)     Ttopo (s)   Ttotal (s)     Ttopo (s)     Ttotal (s)      Ttopo (s)  Ttotal (s)
+                     loop         124            145            145         180            131           152             190        214
+                   corridor       162            169            166         170            158           162             160        266
+                    corner        210            426            171         331            133           324             324        381
+                     room         159            210            176         211            156           191             270        315
+                    comb1         169            175            141         192            165           183             249        297
+                    comb2         230            537            249         439            224           547             588        755
+
+                              TABLE IV: Performance evaluation of exploration approaches in multi-robot scenarios.
+                                   cost                               sample                            field                             DRL
+                     Ttopo     Ttotal     σ       ro       Ttopo   Ttotal     σ      ro    Ttopo    Ttotal      σ       ro    Ttopo   Ttotal    σ      ro
+                      (s)        (s)    (m2 )    (%)        (s)      (s)    (m2 )   (%)     (s)       (s)     (m2 )    (%)     (s)      (s)   (m2 )   (%)
+              f∗       84       91      0.04     0.21        69      85     0.12    0.18    60        74      0.03     0.13    130     190    0.11    0.15
+    loop
+              c§      111       131     0.03     0.91        80      84     0.06    0.13    68        73      0.05     0.15    94      105    0.08    0.15
+               f       51       74      0.02     0.06        66      88     0.01    0.01    50        54      0.01     0.01    152     167    0.03    0.31
+   corridor
+               c      124       130     0.08     0.46       121     126     0.01    0.70    102      106      0.06     0.43    166     230    0.27    0.46
+               f      168       185     0.07     0.72       173     233     0.36    0.23    157      172      0.01     0.13    406     496    0.27    0.39
+   corner
+               c      174       185     0.13     0.54       101     132     0.03    0.21    129      152      0.11     0.67    188     266    0.09    0.26
+               f      145       201     0.08     0.32       113     138     0.13    0.32    101      131      0.04     0.16    249     407    0.09    0.16
+    room
+               c      200       240     0.10     0.20       125     135     0.18    0.22    108      194      0.10     0.33    252     428    0.08    0.34
+               f      156       167     0.03     0.58       202     213     0.02    0.03    94       116      0.02     0.01    277     281    0.04    0.47
+   comb1
+               c      246       260     0.10     0.64       118     122     0.10    0.23    110      116      0.02     0.27    245     282    0.09    0.26
+               f      120       320     0.07     0.54       189     427     0.24    0.36    151      248      0.09     0.49    291     617    0.17    0.22
+   comb2
+               c      146       168     0.05     0.19       144     260     0.03    0.34    154      189      0.08     0.54    270     346    0.18    0.29
+                                              ∗ Robots are far away from each other. § Robots are close to each other.
+
+
+gain, the optimal frontier may not be detected. Therefore, the                      Multi-Agent Reinforcement Learning (MARL) scheme, the
+performance of the sample-based approach is inferior to the                         neural network can extract useful features from the shared
+potential field approach. The cost-based method detects all                         information and make high-level decisions to assign robots
+possible frontiers but the selection solely relies on distance.                     to different regions. Although the overall efficiency is still
+Finally, DRL performs worst, as we only train a high-level                          not high for the DRL-based approach, the cooperation is
+planner. Without training the corresponding frontier detector                       effective. In comparison, the cost and sample-based methods
+and local planner, robots often misinterpret the high-level                         achieve good cooperation only in specific scenarios, as these
+decisions leading to a repeated back-and-forth exploration                          algorithms do not explicitly involve a coordination policy.
+motion.                                                                                Therefore, the core guideline for designing a cooperative
+   Our results reveal that both Ttopo and Ttotal can give                           multi-robot exploration approach is to effectively utilize the
+significant insights. The case where Ttopo is much smaller                          shared information between robots, such as the merged map
+than Ttotal occurs in scenarios involving many independent                          and relative pose, through heuristic rules or properly trained
+small regions, i.e., multiple rooms and corners, because                            neural networks.
+robots miss some small areas inevitably during exploration                                      VII. C ONCLUSION & F UTURE WORK
+and backtracking consumes much time. If users wish to                                  In this paper, we propose an autonomous exploration
+obtain the overall terrain structure as soon as possible without                    benchmark called Explore-Bench. To comprehensively evalu-
+mapping the details, an exploration algorithm with a smaller                        ate frontier-based and deep-reinforcement-learning-based au-
+Ttopo should be chosen.                                                             tonomous exploration approaches, Explore-Bench provides
+   In summary, the following guidelines are helpful when                            1) diverse data sets, 2) efficiency and collaboration metrics,
+designing an efficient exploration algorithm. First, utilize                        and 3) a 12× speed-up grid-based simulator to quickly
+global information as much as possible. Then design a global                        train and evaluate exploration strategies. With the applica-
+planner for frontier selection and an appropriate local planner                     tion of one DRL-based and three frontier-based exploration
+to respond to the high-level decision. Finally, define a good                       approaches on the benchmark, we show that the potential
+trade-off between travel cost and potential information gain.                       field-based method achieves the best all-around performance
+   2) Comparison on Cooperation: To evaluate the coop-                              and the DRL-based method needs a more elaborate design
+erative performance of multi-robot exploration approaches,                          to outperform traditional methods. We also find that the
+we focus on σ and ro presented in Table IV. We observe                              trade-off between travel cost and potential information gain
+that the potential field and DRL-based methods achieve                              affects exploration efficiency significantly, and the proper
+better collaboration results, affording a balanced travel load                      use of shared information between robots results in good
+and a smaller overlapping area. This is due to the special                          cooperation during exploration.
+design of these two methods enhancing multi-robot coop-                                As future work, we would like to design additional varied
+eration, i.e., when two robots move close to each other,                            exploration scenarios, including field and subterranean envi-
+the repulsive force drives them to separate. Since we train                         ronments, to enrich our data sets and evaluate more DRL-
+the policy for multi-robot exploration by employing the                             based exploration approaches on our benchmark.
+                             R EFERENCES                                       [21] Z. Yan, L. Fabresse, J. Laval, and N. Bouraqadi, “Metrics for perfor-
+                                                                                    mance benchmarking of multi-robot exploration,” in 2015 IEEE/RSJ
+ [1] B. Yamauchi, “A frontier-based approach for autonomous exploration,”           International Conference on Intelligent Robots and Systems (IROS).
+     in Proceedings 1997 IEEE International Symposium on Computational              IEEE, 2015, pp. 3407–3414.
+     Intelligence in Robotics and Automation CIRA’97.’Towards New Com-         [22] M. Quigley, K. Conley, B. Gerkey, J. Faust, T. Foote, J. Leibs,
+     putational Principles for Robotics and Automation’. IEEE, 1997, pp.            R. Wheeler, A. Y. Ng, et al., “Ros: an open-source robot operating
+     146–151.                                                                       system,” in ICRA workshop on open source software, vol. 3, no. 3.2.
+ [2] B. Yamauchi, A. Schultz, and W. Adams, “Mobile robot exploration               Kobe, Japan, 2009, p. 5.
+     and map-building with continuous localization,” in Proceedings. 1998      [23] “robot pose ekf,” 2012. [Online]. Available: http://wiki.ros.org/robot
+     IEEE International Conference on Robotics and Automation (Cat. No.             pose ekf/
+     98CH36146), vol. 4. IEEE, 1998, pp. 3715–3720.                            [24] “cartographer,” 2016. [Online]. Available: http://wiki.ros.org/
+ [3] W. Burgard, M. Moors, C. Stachniss, and F. E. Schneider, “Coordi-              cartographer
+     nated multi-robot exploration,” IEEE Transactions on robotics, vol. 21,   [25] “gmapping,” 2019. [Online]. Available: http://wiki.ros.org/gmapping/
+     no. 3, pp. 376–386, 2005.                                                 [26] “multirobot map merge,” 2017. [Online]. Available: http://wiki.ros.
+ [4] B. Yamauchi, “Frontier-based exploration using multiple robots,” in            org/multirobot map merge/
+     Proceedings of the second international conference on Autonomous          [27] “move base,” 2020. [Online]. Available: http://wiki.ros.org/move base/
+     agents, 1998, pp. 47–53.                                                  [28] J. E. Bresenham, “Algorithm for computer control of a digital plotter,”
+ [5] Y. Mei, Y.-H. Lu, C. G. Lee, and Y. C. Hu, “Energy-efficient                   IBM Systems journal, vol. 4, no. 1, pp. 25–30, 1965.
+     mobile robot exploration,” in Proceedings 2006 IEEE International         [29] “gazebo ros 2dmap plugin,” 2020. [Online]. Available: https://github.
+     Conference on Robotics and Automation, 2006. ICRA 2006. IEEE,                  com/marinaKollmitz/gazebo ros 2Dmap plugin
+     2006, pp. 505–511.                                                        [30] “Turtlebot3,” 2017. [Online]. Available: https://www.turtlebot.com/
+ [6] S. Oßwald, M. Bennewitz, W. Burgard, and C. Stachniss, “Speeding-         [31] “Xtark,” 2020. [Online]. Available: https://www.xtark.cn/
+     up robot exploration by exploiting background information,” IEEE
+     Robotics and Automation Letters, vol. 1, no. 2, pp. 716–723, 2016.
+ [7] H. Umari and S. Mukhopadhyay, “Autonomous robotic exploration
+     based on multiple rapidly-exploring randomized trees,” in 2017
+     IEEE/RSJ International Conference on Intelligent Robots and Systems
+     (IROS), 2017, pp. 1396–1402.
+ [8] J. Yu, J. Tong, Y. Xu, Z. Xu, H. Dong, T. Yang, and Y. Wang,
+     “Smmr-explore: Submap-based multi-robot exploration system with
+     multi-robot multi-target potential field exploration method,” in 2021
+     IEEE International Conference on Robotics and Automation (ICRA),
+     2021.
+ [9] F. Niroui, K. Zhang, Z. Kashino, and G. Nejat, “Deep reinforcement
+     learning robot for search and rescue applications: Exploration in
+     unknown cluttered environments,” IEEE Robotics and Automation
+     Letters, vol. 4, no. 2, pp. 610–617, 2019.
+[10] D. Zhu, T. Li, D. Ho, C. Wang, and M. Q.-H. Meng, “Deep
+     reinforcement learning supervised autonomous exploration in office
+     environments,” in 2018 IEEE International Conference on Robotics
+     and Automation (ICRA), 2018, pp. 7548–7555.
+[11] D. S. Chaplot, D. Gandhi, S. Gupta, A. Gupta, and R. Salakhutdinov,
+     “Learning to explore using active neural slam,” in International
+     Conference on Learning Representations, 2020. [Online]. Available:
+     https://openreview.net/forum?id=HklXn1BKDH
+[12] N. Koenig and A. Howard, “Design and use paradigms for gazebo, an
+     open-source multi-robot simulator,” in 2004 IEEE/RSJ International
+     Conference on Intelligent Robots and Systems (IROS)(IEEE Cat. No.
+     04CH37566), vol. 3. IEEE, 2004, pp. 2149–2154.
+[13] B. Gerkey, R. T. Vaughan, A. Howard, et al., “The player/stage project:
+     Tools for multi-robot and distributed sensor systems,” in Proceedings
+     of the 11th international conference on advanced robotics, vol. 1.
+     Citeseer, 2003, pp. 317–323.
+[14] N. Basilico and F. Amigoni, “Exploration strategies based on multi-
+     criteria decision making for searching environments in rescue opera-
+     tions,” Autonomous Robots, vol. 31, no. 4, pp. 401–417, 2011.
+[15] C. Yu, A. Velu, E. Vinitsky, Y. Wang, A. Bayen, and Y. Wu, “The
+     surprising effectiveness of mappo in cooperative, multi-agent games,”
+     arXiv preprint arXiv:2103.01955, 2021.
+[16] S. Wirth and J. Pellenz, “Exploration transform: A stable exploring
+     algorithm for robots in rescue environments,” in 2007 IEEE Interna-
+     tional Workshop on Safety, Security and Rescue Robotics. IEEE,
+     2007, pp. 1–5.
+[17] V. Mnih, A. P. Badia, M. Mirza, A. Graves, T. Lillicrap, T. Harley,
+     D. Silver, and K. Kavukcuoglu, “Asynchronous methods for deep rein-
+     forcement learning,” in International conference on machine learning.
+     PMLR, 2016, pp. 1928–1937.
+[18] F. Amigoni, “Experimental evaluation of some exploration strate-
+     gies for mobile robots,” in 2008 IEEE International Conference on
+     Robotics and Automation. IEEE, 2008, pp. 2818–2823.
+[19] M. S. Couceiro, P. A. Vargas, R. P. Rocha, and N. M. Ferreira,
+     “Benchmark of swarm robotics distributed techniques in a search task,”
+     Robotics and Autonomous Systems, vol. 62, no. 2, pp. 200–213, 2014.
+[20] J. Faigl and M. Kulich, “On benchmarking of frontier-based multi-
+     robot exploration strategies,” in 2015 european conference on mobile
+     robots (ECMR). IEEE, 2015, pp. 1–8.
+
