@@ -143,6 +143,10 @@ COUNT=$(wc -l < "$SHARDS")
 export EXPLORE_BENCH_ROOT="$REPOSITORY" EXPLORE_MAPPO_DIRECTORY="$ROOT"
 export EXPLORE_MAPPO_CONFIG="$CONFIG" EXPLORE_MAPPO_SHARDS="$SHARDS" EXPLORE_MAPPO_SELECTIONS="$SELECTIONS"
 echo "${COUNT} shards listed in ${SHARDS}"
+JOB_NAME=()
+if [[ "${EXPLORE_MAPPO_CONTROLLERS:-}" == dqn ]]; then
+    JOB_NAME=(--job-name=dqn-eval)
+fi
 sbatch --array="0-$((COUNT - 1))%${EXPLORE_MAPPO_CONCURRENCY:-20}" \
     --output="${LOGS}/%A_%a.out" --error="${LOGS}/%A_%a.err" \
-    "$@" ${DEPENDENCY[@]+"${DEPENDENCY[@]}"} hpc/jobs/mappo/run_baseline_shard.sbatch
+    ${JOB_NAME[@]+"${JOB_NAME[@]}"} "$@" ${DEPENDENCY[@]+"${DEPENDENCY[@]}"} hpc/jobs/mappo/run_baseline_shard.sbatch
