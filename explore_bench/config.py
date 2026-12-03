@@ -150,8 +150,8 @@ def configuration(path=None):
                 value[key].update(item)
             else:
                 value[key] = item
-    if not isinstance(value["num_agents"], int) or value["num_agents"] != 2:
-        raise ValueError("v1 is frozen to two robots")
+    if type(value["num_agents"]) is not int or not 2 <= value["num_agents"] <= 4:
+        raise ValueError("num_agents must be an integer from 2 to 4")
     if value["sensor_type"] not in ("omnidirectional", "four_beam"):
         raise ValueError("unsupported sensor_type")
     # Fail at configuration time, not hours into a Slurm job: a misspelled

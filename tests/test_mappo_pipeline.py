@@ -25,7 +25,7 @@ from onpolicy.utils.shared_buffer import SharedReplayBuffer
 
 
 @pytest.fixture
-def spec(tmp_path):
+def spec(tmp_path, request):
     maps = []
     for index in range(3):
         grid = np.full((12, 14), 254, dtype=np.uint8)
@@ -36,7 +36,8 @@ def spec(tmp_path):
         Image.fromarray(grid).save(str(path))
         maps.append(str(path))
     path = tmp_path / "configuration.json"
-    path.write_text(json.dumps({"name": "test", "maps": dict(zip(("train", "validation", "test"), [[name] for name in maps])),
+    path.write_text(json.dumps({"name": "test", "num_agents": getattr(request, "param", 2),
+        "maps": dict(zip(("train", "validation", "test"), [[name] for name in maps])),
         "sensor_range": 0.2, "max_steps": 4, "training_seeds": [1, 2],
         "communication": {"mode": "perfect", "candidate_count": 4, "tile_size": 4},
         "training": {"num_envs": 1, "rollout_length": 4, "total_steps": 8, "checkpoint_interval": 4,
@@ -228,6 +229,7 @@ def test_task_table_and_recording_are_complete_and_detect_tampering(spec, tmp_pa
         read_tasks(path, spec, "familiar")
 
 
+@pytest.mark.parametrize("spec", [2, 4], indirect=True)
 def test_real_training_resume_validation_selection_and_fresh_actor(spec, tmp_path):
     uninterrupted = tmp_path / "full"
     train(spec, uninterrupted, 1, allow_dirty=True)
@@ -254,6 +256,9 @@ def test_real_training_resume_validation_selection_and_fresh_actor(spec, tmp_pat
     choice = select(validation, selection)
     assert len(json.loads(selection.read_text())["candidates"]) == 3
     controller = ActorController(choice["checkpoint"], spec)
+    incompatible = dict(spec, num_agents=4 if spec["num_agents"] == 2 else 2)
+    with pytest.raises(ValueError, match="checkpoint/environment contract mismatch"):
+        ActorController(choice["checkpoint"], incompatible)
     before = {key: value.clone() for key, value in controller.actor.state_dict().items()}
     tasks = evaluation_tasks(spec, "unseen")
     evaluate(spec, tasks, tmp_path / "test", controller, 1, controller.checkpoint_hash)

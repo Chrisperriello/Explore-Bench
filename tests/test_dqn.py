@@ -40,6 +40,27 @@ def spec(tmp_path):
     return make_spec(tmp_path)
 
 
+def test_four_robot_training_and_evaluation(tmp_path):
+    from explore_bench.dqn import DQNController
+    from explore_bench.evaluation import evaluate
+    from explore_bench.scoring import checked_rows
+    from explore_bench.training import train
+
+    spec = make_spec(tmp_path, num_agents=4, dqn={
+        "replay_capacity": 16, "batch_size": 4, "warmup_transitions": 4, "update_interval": 4,
+    })
+    run = train(spec, tmp_path / "training", 1, allow_dirty=True)
+    assert run["updates"] == 2
+    checkpoint = run["latest_checkpoint"]
+    with pytest.raises(ValueError, match="checkpoint/environment contract mismatch"):
+        DQNController(checkpoint, dict(spec, num_agents=2))
+    controller = DQNController(checkpoint, spec)
+    task = task_for(spec, spec["maps"]["test"][0], 30001, "unseen")
+    output = tmp_path / "evaluation"
+    evaluate(spec, [task], output, controller, 1, controller.checkpoint_hash)
+    checked_rows(output)
+
+
 @pytest.mark.parametrize("mode,candidates", [("perfect", 4), ("none", 8)])
 def test_complete_actor_inputs_match_mappo_and_exclude_helper_arrays(tmp_path, mode, candidates):
     import torch
