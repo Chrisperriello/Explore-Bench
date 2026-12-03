@@ -24,6 +24,10 @@ paper's Level-0 five-room Table-II numbers. It preserves the existing
 collectors and adds exact provenance, independent metric conventions, a legacy
 regression check, and paired four-beam sensitivity lanes.
 
+[`jobs/team_size/`](jobs/team_size/README.md) queues the HouseExpo comparison
+for three and four robots, with 360° and four-beam sensing. One submission
+prepares maps and runs Cost, MMPF, MAPPO, and DQN through scoring.
+
 Only scripts, task definitions, and documentation belong here. Generated data
 and Slurm logs are written outside the repository:
 
